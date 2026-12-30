@@ -33,3 +33,22 @@ export function syntheticRecording() {
     },
   };
 }
+
+/** Made-up values in the layout of a Lite3 Monitoring Dashboard session, version 1. */
+export function dashboardSession(mode = "sim") {
+  const t0 = 1_700_000_000_000;
+  return {
+    version: 1, id: "20260101-000000-test", label: "Test session", notes: "", mode, robot: { hostname: "private-host" }, started_at: t0, ended_at: t0 + 20_000,
+    samples: Array.from({ length: 20 }, (_, i) => {
+      const lost = i >= 8 && i < 14;
+      return {
+        t: t0 + 500 + i * 1000, link: lost ? "lost" : "live", pose_valid: !lost, x: lost ? null : i, y: lost ? null : 1, yaw: lost ? null : 0, frame: lost ? null : i < 2 ? "odom" : "map",
+        speed: lost ? null : 0.5, distance_m: lost ? 7 : i, known_area_m2: lost ? 70 : i * 10, link_rtt_ms: lost ? null : 60, rates: lost ? {} : { "/scan": 10, "/absent": null },
+      };
+    }),
+    events: [
+      { t: t0, level: "info", kind: "session", message: "Recording started" },
+      { t: t0 + 8500, level: "error", kind: "link", message: "Telemetry lost" },
+    ],
+  };
+}

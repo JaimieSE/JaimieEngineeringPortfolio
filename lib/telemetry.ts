@@ -7,6 +7,8 @@
  *   "events":   [{ "t": 12.5, "label": "...", "detail": "...", "incident": "bb-006" }],
  *   "map":      { "resolution": 0.05, "origin": [x, y], "rows": ["##..", "#..?"] } }  # wall, . free, ? unknown, top row first
  *
+ * A session exported as JSON from the Lite3 Monitoring Dashboard is accepted too: see fromDashboard.
+ *
  * Every part is optional, but at least one of pose, channels and events must hold data.
  * Missing data is never filled in. A value holds until the next sample, or until `maxGap` seconds
  * have passed (by default three typical intervals), and then reads as no data. A null value reads as no data at once.
@@ -30,6 +32,8 @@ export interface Recording {
   map: GridMap | null;
   /** Samples and events left out because they were malformed or out of order. */
   skipped: number;
+  /** Something the viewer should know about how the file was read. */
+  note?: string;
 }
 
 export class RecordingError extends Error {}
@@ -46,6 +50,8 @@ export function parseRecording(json: string): Recording {
     throw new RecordingError("This file is not valid JSON. Write missing values as null, not NaN.");
   }
   if (!isObject(raw)) throw new RecordingError("This file is not a recording: the top level must be an object.");
+  if (isDashboardSession(raw)) raw = fromDashboard(raw);
+  if (!isObject(raw)) throw new RecordingError("This file is not a recording.");
   if (raw.source !== "recorded" && raw.source !== "synthetic") throw new RecordingError('Set "source" to "recorded" or "synthetic", so the replay can say which it is.');
 
   let skipped = 0;
@@ -96,7 +102,47 @@ export function parseRecording(json: string): Recording {
   for (const s of [pose, ...channels]) if (s) s.t = s.t.map((t) => t - start);
   for (const e of events) e.t -= start;
 
-  return { title: text(raw.title) ?? "Untitled recording", source: raw.source, duration, pose, channels, events, map: parseMap(raw.map), skipped };
+  return { title: text(raw.title) ?? "Untitled recording", source: raw.source, duration, pose, channels, events, map: parseMap(raw.map), skipped, note: text(raw.note) };
+}
+
+type DashboardSession = Record<string, unknown> & { samples: unknown[] };
+const isDashboardSession = (o: Record<string, unknown>): o is DashboardSession => Array.isArray(o.samples) && "mode" in o && "started_at" in o;
+
+/** Rewrites a session exported as JSON from the Lite3 Monitoring Dashboard's History page (session version 1). */
+function fromDashboard(session: DashboardSession) {
+  if (session.version !== 1) throw new RecordingError("This dashboard session is not version 1, the only version the replay can read.");
+  if (session.mode !== "ros" && session.mode !== "sim") throw new RecordingError('The dashboard did not note whether this run was the robot or the simulator. If you are certain, set "mode" to "ros" or "sim" in the file.');
+
+  const samples = session.samples.filter(isObject);
+  const time = (t: unknown) => (isNumber(t) ? t / 1000 : null);
+  // The dashboard repeats the last distance and area while the link is down, which would pass for data.
+  const channel = (name: string, unit: string, read: (s: Record<string, unknown>) => unknown) => ({
+    name, unit, samples: samples.map((s) => [time(s.t), s.link === "live" ? read(s) ?? null : null]),
+  });
+  const rates = (s: Record<string, unknown>) => (isObject(s.rates) ? s.rates : {});
+  const topics = [...new Set(samples.flatMap((s) => Object.keys(rates(s))))];
+
+  // Without a map the dashboard falls back to odometry, whose origin differs, so only one frame can be drawn.
+  const frames = new Map<unknown, number>();
+  for (const s of samples) if (s.pose_valid === true) frames.set(s.frame, (frames.get(s.frame) ?? 0) + 1);
+  const [main, ...others] = [...frames].sort((a, b) => b[1] - a[1]).map(([frame]) => frame);
+
+  return {
+    title: session.label || session.id,
+    source: session.mode === "ros" ? "recorded" : "synthetic",
+    pose: { samples: samples.map((s) => [time(s.t), ...(s.pose_valid === true && s.frame === main ? [s.x, s.y, s.yaw] : [null, null, null])]) },
+    channels: [
+      channel("Speed", "m/s", (s) => s.speed),
+      channel("Link delay, round trip", "ms", (s) => s.link_rtt_ms),
+      channel("Distance travelled", "m", (s) => s.distance_m),
+      channel("Explored area", "m²", (s) => s.known_area_m2),
+      ...topics.map((topic) => channel(`Rate of ${topic}`, "Hz", (s) => rates(s)[topic])),
+    ].filter((c) => c.samples.some(([, v]) => v !== null)),
+    events: (Array.isArray(session.events) ? session.events : []).map((e) => (isObject(e)
+      ? { t: time(e.t), label: e.message, detail: e.level === "error" ? "Error" : e.level === "warn" ? "Warning" : undefined }
+      : e)),
+    note: others.length ? `Positions given in the ${others.join(", ")} frame are left out, because their origin differs from the ${main} frame shown.` : undefined,
+  };
 }
 
 function parseMap(map: unknown): GridMap | null {

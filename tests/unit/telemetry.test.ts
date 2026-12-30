@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { gaps, indexAt, parseRecording, runs, valueAt } from "@/lib/telemetry";
-import { syntheticRecording } from "../fixtures/recording";
+import { dashboardSession, syntheticRecording } from "../fixtures/recording";
 
 const parse = (o: unknown) => parseRecording(JSON.stringify(o));
 const channel = (samples: unknown[], extra = {}) => parse({ source: "synthetic", channels: [{ name: "c", samples, ...extra }] });
@@ -62,5 +62,32 @@ describe("reading a moment", () => {
 
   test("a single sample has no typical interval, so it holds", () => {
     expect(valueAt(channel([[0, 5]]).channels[0], 1000)).toBe(5);
+  });
+});
+
+describe("dashboard sessions", () => {
+  const r = parse(dashboardSession());
+
+  test("only a robot session counts as recorded, and an unlabelled one is refused", () => {
+    expect(r.source).toBe("synthetic");
+    expect(parse(dashboardSession("ros")).source).toBe("recorded");
+    expect(() => parse(dashboardSession("unknown"))).toThrow(/robot or the simulator/);
+    expect(() => parse({ ...dashboardSession(), version: 2 })).toThrow(/version 1/);
+  });
+
+  test("times become seconds from the start, and channels without data are dropped", () => {
+    expect(r).toMatchObject({ title: "Test session", duration: 19.5, skipped: 0 });
+    expect(r.events).toEqual([{ t: 0, label: "Recording started" }, { t: 8.5, label: "Telemetry lost", detail: "Error" }]);
+    expect(r.channels.map((c) => c.name)).toEqual(["Speed", "Link delay, round trip", "Distance travelled", "Explored area", "Rate of /scan"]);
+  });
+
+  test("values repeated while the link was down are not shown as data", () => {
+    for (const c of r.channels) expect([valueAt(c, 7.5), valueAt(c, 10), valueAt(c, 14.5)].map((v) => v === null)).toEqual([false, true, false]);
+  });
+
+  test("positions from a second frame are left out, and the viewer is told", () => {
+    expect(valueAt(r.pose!, 1.5)).toBeNull();
+    expect(valueAt(r.pose!, 2.5)).toEqual({ x: 2, y: 1, yaw: 0 });
+    expect(r.note).toMatch(/odom frame are left out/);
   });
 });

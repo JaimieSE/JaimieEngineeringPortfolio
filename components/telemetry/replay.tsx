@@ -66,7 +66,7 @@ export function MissionReplay() {
 }
 
 function Player({ recording, onOpen, onClose }: { recording: Recording; onOpen: () => void; onClose: () => void }) {
-  const { duration, channels, events, pose, map, skipped } = recording;
+  const { duration, channels, events, pose, map, skipped, note } = recording;
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -118,6 +118,7 @@ function Player({ recording, onOpen, onClose }: { recording: Recording; onOpen: 
         </div>
       </div>
       {skipped > 0 && <p className="text-sm text-muted-dark">{skipped} {skipped === 1 ? "entry was" : "entries were"} left out because {skipped === 1 ? "it was" : "they were"} malformed or out of order.</p>}
+      {note && <p className="text-sm text-muted-dark">{note}</p>}
 
       <div className="panel p-4 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">

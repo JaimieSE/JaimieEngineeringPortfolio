@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { syntheticRecording } from "../fixtures/recording";
+import { dashboardSession, syntheticRecording } from "../fixtures/recording";
 
 const replay = (page: Page) => page.getByRole("region", { name: "Mission replay" });
 const choose = (page: Page, content: unknown) => replay(page).locator("input[type=file]").setInputFiles({ name: "run.json", mimeType: "application/json", buffer: Buffer.from(typeof content === "string" ? content : JSON.stringify(content)) });
@@ -62,4 +62,16 @@ test("a bad file is explained, and does not replace an open recording", async ({
   await expect(r.getByText("Only event")).toBeVisible();
   await r.getByRole("button", { name: "Close" }).click();
   await expect(r.getByRole("heading", { name: "No mission recording is published yet" })).toBeVisible();
+});
+
+test("a dashboard session opens, and a simulator run is labelled as test data", async ({ page }) => {
+  const r = replay(page);
+  await choose(page, dashboardSession());
+  await expect(r.getByText("Test data, not a robot run", { exact: true })).toBeVisible();
+  await expect(r.getByText("odom frame are left out")).toBeVisible();
+  await r.getByRole("button", { name: /Telemetry lost/ }).click();
+  await expect(r.getByText("No data", { exact: true }).and(r.locator("span"))).toHaveCount(6);
+  await choose(page, dashboardSession("ros"));
+  await expect(r.getByText("Test data, not a robot run", { exact: true })).toHaveCount(0);
+  await expect(r.getByText("has not been checked")).toBeVisible();
 });

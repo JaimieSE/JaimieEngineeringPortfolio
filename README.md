@@ -47,6 +47,8 @@ A recording is one JSON file:
 
 The numbers above only show the format. Times are seconds on one shared clock. Pose samples are `[t, x, y, yaw]` in metres and radians. Use `"source": "synthetic"` for made-up data, which the replay then labels as such. Missing data is shown as missing, never filled in. The full rules are in `lib/telemetry.ts`.
 
+The replay also opens sessions exported with **JSON** on the History page of the Lite3 Monitoring Dashboard. Simulator sessions are labelled as test data.
+
 ## Deployment
 
 The site is a static export. Two build-time variables describe where it will live:
