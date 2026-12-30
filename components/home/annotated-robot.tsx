@@ -10,7 +10,7 @@ const parts = [
   { node: "lidar", name: "LiDAR", role: "Maps the space", anchor: [42, 14.5], label: [17, 5.5], side: "right" },
   { node: "camera", name: "RGB-D camera", role: "Colour and depth", anchor: [27.5, 37.5], label: [4, 25], side: "right" },
   { node: "nuc", name: "Computing", role: "NUC and Raspberry Pi", anchor: [62, 21.5], label: [73, 5.5], side: "left" },
-  { node: "locomotion", name: "Legs", role: "Motion and odometry", anchor: [78, 52.5], label: [84, 39], side: "left" },
+  { node: "locomotion", name: "Legs", role: "Motion and odometry", anchor: [78, 52.5], label: [81, 39], side: "left" },
 ] as const;
 
 const labelStyle = "group absolute block w-max border-b-2 border-carbon pb-1 text-sm leading-tight transition-colors hover:border-signal";
@@ -36,7 +36,7 @@ export function AnnotatedRobot({ mode, dark = false }: { mode: "link" | "select"
         <ul className="hidden md:block">
           {parts.map(({ node, name, role, anchor: [ax, ay], label: [lx, ly] }) => {
             const content = <><strong className="block font-medium group-hover:underline">{name}</strong><span className={dark ? "text-muted-dark" : "text-muted"}>{role}</span></>;
-            const position = { left: `${lx}%`, bottom: `${100 - ly - 6.5}%` };
+            const position = { left: `min(${lx}%, calc(100% - 10rem))`, bottom: `${100 - ly - 6.5}%` };
             const className = `${labelStyle} ${dark ? "border-ceramic" : ""}`;
             return (
               <li key={node}>

@@ -132,3 +132,23 @@ test("the DalLegs carriage moves and resets", async ({ page }) => {
   await page.getByRole("button", { name: /reset/i }).click();
   await expect(x).toHaveValue("0.5");
 });
+
+test("robot labels and the concept caption are never cut off or over the headline", async ({ page }) => {
+  for (const route of ["", "projects/lite3/"])
+    for (const width of [768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route);
+      const clipped = await page.locator("figure:has(picture)").evaluate((figure) => {
+        let box = figure.parentElement!;
+        while (box !== document.body && getComputedStyle(box).overflow !== "hidden") box = box.parentElement!;
+        const limit = box.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(document.querySelector("h1")!);
+        const lines = [...text.getClientRects()];
+        return [...figure.querySelectorAll("li a, li button, figcaption")]
+          .filter((e) => { const r = e.getBoundingClientRect(); return r.right > limit.right + 1 || r.bottom > limit.bottom + 1 || r.left < limit.left || r.top < limit.top || lines.some((h) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top); })
+          .map((e) => e.textContent);
+      });
+      expect(clipped, `${route || "home"} at ${width}px`).toEqual([]);
+    }
+});

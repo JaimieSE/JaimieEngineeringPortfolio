@@ -25,8 +25,8 @@ export default function Home() {
   return (
     <>
       <section className="relative overflow-hidden border-b border-titanium/60">
-        <div className="shell relative lg:h-[min(41rem,calc(100svh-11.5rem))] lg:min-h-[34rem]">
-          <div className="relative z-10 flex h-full flex-col justify-center pt-10 lg:w-[46%] lg:pt-0">
+        <div className="shell relative xl:h-[min(41rem,calc(100svh-11.5rem))] xl:min-h-[34rem]">
+          <div className="relative z-10 flex h-full flex-col justify-center pt-10 xl:w-[46%] xl:pt-0">
             <h1 className="text-[clamp(2.6rem,4.9vw,4.6rem)] leading-[1.02] font-semibold">{profile.tagline}</h1>
             <p className="mt-6 max-w-[46ch] text-lg leading-relaxed">
               I&apos;m {profile.name}, a final-year engineering student at SUTD specialising in robotics. I join hardware and software into machines that move, and find out why when they don&apos;t.
@@ -38,7 +38,7 @@ export default function Home() {
             </div>
             <p className="mt-6 text-sm text-muted">Graduating {profile.graduating}. Open to roles in Singapore, abroad or remote.</p>
           </div>
-          <div className="mt-4 pb-6 lg:absolute lg:top-1/2 lg:right-0 lg:mt-0 lg:w-[min(63%,54rem)] lg:-translate-y-1/2 lg:pb-0">
+          <div className="mx-auto mt-4 max-w-3xl pb-6 xl:max-w-none xl:absolute xl:top-1/2 xl:right-0 xl:mt-0 xl:w-[min(63%,54rem)] xl:-translate-y-1/2 xl:pb-0">
             <AnnotatedRobot mode="link" />
           </div>
         </div>
