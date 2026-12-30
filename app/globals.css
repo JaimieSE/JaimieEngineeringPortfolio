@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ceramic: #f2f1eb;
+  --color-ceramic-deep: #e4e3db;
+  --color-carbon: #171a1d;
+  --color-carbon-soft: #23282c;
+  --color-titanium: #899397;
+  /* Titanium fails contrast as text on ceramic; use these for muted text. */
+  --color-muted: #545d61;
+  --color-muted-dark: #a9b2b5;
+  /* Orange is a fill, line or text-on-carbon colour only: it fails as text on ceramic. */
+  --color-signal: #ff632b;
+  --color-mint: #8accb5;
+  --color-success: #1f7a4d;
+  --color-warning: #8a5a00;
+  --color-error: #b3261e;
+  --font-display: var(--font-space-grotesk), "Arial", sans-serif;
+  --font-body: var(--font-inter), "Arial", sans-serif;
+  --font-mono: var(--font-plex-mono), "Courier New", monospace;
+}
+
+@layer base {
+  html { background: var(--color-ceramic); color: var(--color-carbon); scroll-padding-top: 1.5rem; }
+  body { font-family: var(--font-body); line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-signal); outline-offset: 3px; }
+  button { cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .shell { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+  .btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 1.5px solid currentColor; font-weight: 500; }
+  .btn:hover { background: var(--color-carbon); color: var(--color-ceramic); }
+  .on-dark .btn:hover { background: var(--color-ceramic); color: var(--color-carbon); }
+  .btn-primary, .btn[aria-pressed="true"] { background: var(--color-signal); border-color: var(--color-signal); color: var(--color-carbon); }
+  .link { text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .link:hover { text-decoration-thickness: 4px; }
+  .on-dark { background: var(--color-carbon); color: var(--color-ceramic); }
+  input[type="range"] { width: 100%; height: 2.75rem; accent-color: var(--color-signal); }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  html { background: #fff; font-size: 10.5pt; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+}
+
+.route { stroke-dasharray: 1; animation: draw 1.4s ease-out; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

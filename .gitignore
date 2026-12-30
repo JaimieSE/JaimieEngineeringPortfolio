@@ -1,0 +1,24 @@
+# Private local development instructions and source materials
+/.integration-lab/
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/private-assets/
+/private-telemetry/
+# Never commit the packaged source material, wherever it is extracted
+*Brainstorm_Brief*.md
+Integration_Lab_Implementation_Package*
+
+# Secrets
+.env*
+!.env.example
+
+# Build and test output
+/node_modules/
+/.next/
+/out/
+/coverage/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+next-env.d.ts

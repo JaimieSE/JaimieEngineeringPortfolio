@@ -1,0 +1,96 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { projects } from "../../content/projects";
+
+const routes = ["", "projects/", "workbench/", "black-box/", "skills/", "about/", "contact/", "recruiter/", ...projects.map((p) => `projects/${p.slug}/`)];
+
+for (const route of routes) {
+  test(`/${route} loads cleanly, is accessible and fits every width`, async ({ page, request }) => {
+    const problems: string[] = [];
+    page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+    page.on("pageerror", (e) => problems.push(e.message));
+    page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(route, { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toHaveCount(1);
+
+    for (const width of [320, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      // Polled because scrollWidth can be stale for a frame after a resize.
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow at ${width}px`).toBeLessThanOrEqual(0);
+    }
+
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+
+    const links = await page.locator("a[href]").evaluateAll((all) => [...new Set((all as HTMLAnchorElement[]).filter((a) => a.origin === location.origin).map((a) => a.href))]);
+    for (const link of links) {
+      const res = await request.get(link);
+      expect(res.status(), link).toBe(200);
+      const hash = new URL(link).hash.slice(1);
+      if (hash) expect(await res.text(), link).toContain(`id="${hash}"`);
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test("the homepage map can be filtered", async ({ page }) => {
+  await page.goto("");
+  await page.getByRole("button", { name: "Filter the speckle" }).click();
+  await expect(page.getByText("The robot has a way through")).toBeVisible();
+});
+
+test("choosing a role on the homepage opens a filtered archive", async ({ page }) => {
+  await page.goto("");
+  await page.getByRole("link", { name: "Industrial automation" }).click();
+  await expect(page.getByRole("button", { name: "Industrial automation" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("2 of 10 projects")).toBeVisible();
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.getByText("10 of 10 projects")).toBeVisible();
+});
+
+test("incident filters combine, and an empty result explains itself", async ({ page }) => {
+  await page.goto("black-box/?project=innowave&focus=robotics");
+  await expect(page.getByText("No incident matches both filters")).toBeVisible();
+  await page.goto("black-box/#bb-002");
+  await expect(page.locator("#bb-002")).toBeInViewport();
+});
+
+test("architecture nodes work from the keyboard", async ({ page }) => {
+  await page.goto("projects/lite3/");
+  await page.getByRole("button", { name: "Perception model" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("The model is a teammate's work.", { exact: false }).first()).toBeVisible();
+});
+
+test("LiDAR demo switches between raw and filtered", async ({ page }) => {
+  await page.goto("projects/lite3/");
+  const demo = page.getByRole("region", { name: "LiDAR speckle filter" });
+  await expect(demo.getByText("No route.", { exact: false })).toBeVisible();
+  await demo.getByRole("button", { name: "Filtered" }).click();
+  await expect(demo.getByText("Route found", { exact: false })).toBeVisible();
+  await demo.getByRole("button", { name: "Reset" }).click();
+  await expect(demo.getByText("No route.", { exact: false })).toBeVisible();
+});
+
+test("odometry preset rejects the recorded jump and reset recovers", async ({ page }) => {
+  await page.goto("projects/lite3/");
+  const demo = page.getByRole("region", { name: /odometry/i });
+  await demo.getByRole("button", { name: /14\.8/ }).click();
+  await expect(demo.getByText(/rejected/i).first()).toBeVisible();
+  await demo.getByRole("button", { name: /reset/i }).click();
+  await expect(demo.getByText(/accepted/i).first()).toBeVisible();
+});
+
+test("winch and inverter controls change what is shown", async ({ page }) => {
+  for (const slug of ["dallegs", "inverter"]) {
+    await page.goto(`projects/${slug}/`);
+    const slider = page.getByRole("slider").first();
+    const before = await slider.inputValue();
+    await slider.focus();
+    await page.keyboard.press("ArrowRight");
+    expect(await slider.inputValue()).not.toBe(before);
+    await page.getByRole("button", { name: /reset/i }).click();
+    expect(await slider.inputValue()).toBe(before);
+  }
+});
