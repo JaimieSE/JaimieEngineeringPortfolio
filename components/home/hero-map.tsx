@@ -14,7 +14,7 @@ export function HeroMap() {
     return { walls, raw, clean, path: route(clean) };
   }, []);
   return (
-    <figure className="on-dark flex flex-col justify-between gap-6 p-5 sm:p-8">
+    <figure className="instrument flex flex-col justify-between gap-6 p-4 sm:p-6">
       <ArenaMap
         walls={walls}
         grid={filtered ? clean : raw}
@@ -30,7 +30,7 @@ export function HeroMap() {
             Synthetic map for illustration. <Link className="link text-ceramic" href="/black-box#bb-002">Read the real incident</Link>
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setFiltered(!filtered)}>
+        <button type="button" className="key key-primary" onClick={() => setFiltered(!filtered)}>
           {filtered ? "Bring back the speckle" : "Filter the speckle"}
         </button>
       </figcaption>

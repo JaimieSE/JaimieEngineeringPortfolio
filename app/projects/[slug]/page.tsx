@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Glyph } from "@/components/project/glyph";
+import { Lite3Hero } from "@/components/project/lite3-hero";
 import { Timeline } from "@/components/project/timeline";
 import { demos } from "@/components/simulations";
 import { Statements } from "@/components/ui/ownership";
 import { incidents } from "@/content/incidents";
 import { projectBySlug, projects } from "@/content/projects";
 import { skills } from "@/content/skills";
+
+const Architecture = demos.architecture;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,9 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description: summary };
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="py-10 lg:py-14">
+    <section id={id} className="py-10 lg:py-14">
       <h2 className="mb-6 text-3xl sm:text-4xl">{title}</h2>
       {children}
     </section>
@@ -39,7 +42,8 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article>
-      <header className={p.tier === "flagship" ? "on-dark" : "border-b-2 border-carbon"}>
+      {p.slug === "lite3" ? <><Lite3Hero /><div id="architecture" className="shell scroll-mt-4 pt-6"><Architecture /></div></> : (
+      <header className="border-b-2 border-carbon">
         <div className="shell grid items-end gap-10 py-14 lg:grid-cols-[1.5fr_1fr] lg:py-24">
           <div>
             <p className="text-lg">{p.title}</p>
@@ -49,18 +53,19 @@ export default async function ProjectPage({ params }: Props) {
           <div>
             {p.tier === "core" && <figure className="mb-8"><Glyph slug={p.slug} /><figcaption className="mt-2 text-sm text-muted">Illustrative schematic, not project CAD.</figcaption></figure>}
             <dl className="divide-y divide-titanium/50 border-y border-titanium/50">
-              {facts.map(([term, detail]) => <div key={term} className="grid grid-cols-[5rem_1fr] gap-4 py-3"><dt className={p.tier === "flagship" ? "text-muted-dark" : "text-muted"}>{term}</dt><dd>{detail}</dd></div>)}
+              {facts.map(([term, detail]) => <div key={term} className="grid grid-cols-[5rem_1fr] gap-4 py-3"><dt className="text-muted">{term}</dt><dd>{detail}</dd></div>)}
             </dl>
           </div>
         </div>
       </header>
+      )}
 
       <div className="shell py-6">
         {p.problem && <Section title="The problem"><p className="max-w-[60ch] text-xl leading-relaxed">{p.problem}</p></Section>}
-        <Section title="Who did what"><Statements items={p.work} /></Section>
+        <Section title="Who did what" id="work"><Statements items={p.work} /></Section>
         {p.demos && (
           <Section title="Explore it">
-            <div className="space-y-10">{p.demos.map((id) => { const Demo = demos[id]; return <div key={id} id={id}><Demo /></div>; })}</div>
+            <div className="space-y-10">{p.demos.filter((id) => id !== "architecture").map((id) => { const Demo = demos[id]; return <div key={id} id={id}><Demo /></div>; })}</div>
           </Section>
         )}
         {p.decisions && (
@@ -77,7 +82,7 @@ export default async function ProjectPage({ params }: Props) {
             </ul>
           </Section>
         )}
-        {p.results && <Section title="Results"><Statements items={p.results} /></Section>}
+        {p.results && <Section title="Results" id="results"><Statements items={p.results} /></Section>}
         {p.limits && <Section title="Limits"><Bullets items={p.limits} /></Section>}
         {p.lessons && <Section title="What I took from it"><Bullets items={p.lessons} /></Section>}
         {p.stages && <Section title="Stages of the work"><Timeline stages={p.stages} /></Section>}

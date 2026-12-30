@@ -53,3 +53,27 @@
 
 .route { stroke-dasharray: 1; animation: draw 1.4s ease-out; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Instrument kit: shared by the redesigned diagrams and simulations. */
+@layer components {
+  .instrument { background: #101316; color: var(--color-ceramic); border: 1px solid #2f363b; }
+  .panel { background: #171b1f; border: 1px solid #323a40; }
+  .cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.9rem), calc(100% - 0.9rem) 100%, 0 100%); }
+  .key { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.5rem 1.1rem; font-weight: 500; background: #20262b; border: 1px solid #465057; transition: background-color 120ms, border-color 120ms; }
+  .key:hover { background: #2a3238; border-color: var(--color-titanium); }
+  .key:active { background: #14181b; }
+  .key:disabled { opacity: 0.5; cursor: not-allowed; }
+  .key-primary { background: var(--color-signal); border-color: var(--color-signal); color: var(--color-carbon); }
+  .key-primary:hover { background: #ff7d4e; border-color: #ff7d4e; }
+  .key-primary:active { background: #e9521e; }
+
+  input[type="range"].fader { --fill: 50%; appearance: none; height: 2.75rem; background: transparent; cursor: grab; }
+  .fader:active { cursor: grabbing; }
+  .fader::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--color-signal) var(--fill), #465057 var(--fill)); }
+  .fader::-moz-range-track { height: 4px; background: linear-gradient(to right, var(--color-signal) var(--fill), #465057 var(--fill)); }
+  .fader::-webkit-slider-thumb { appearance: none; width: 14px; height: 26px; margin-top: -11px; border: 0; border-radius: 2px; background: linear-gradient(to right, var(--color-ceramic) 6px, var(--color-carbon) 6px 8px, var(--color-ceramic) 8px); box-shadow: 0 0 0 1px #101316, 0 2px 5px rgb(0 0 0 / 0.5); }
+  .fader::-moz-range-thumb { width: 14px; height: 26px; border: 0; border-radius: 2px; background: linear-gradient(to right, var(--color-ceramic) 6px, var(--color-carbon) 6px 8px, var(--color-ceramic) 8px); }
+}
+
+.flow { stroke-dasharray: 7 6; animation: flow 0.7s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -13; } }

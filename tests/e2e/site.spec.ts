@@ -94,3 +94,41 @@ test("winch and inverter controls change what is shown", async ({ page }) => {
     expect(await slider.inputValue()).toBe(before);
   }
 });
+
+test("robot annotations open the matching part in the inspector", async ({ page }) => {
+  await page.goto("");
+  await page.getByRole("link", { name: /^LiDAR/ }).click();
+  await expect(page).toHaveURL(/node=lidar/);
+  const inspector = page.getByRole("region", { name: "System inspector" });
+  await expect(inspector.getByRole("button", { name: /Livox/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^RGB-D camera/ }).click();
+  await expect(inspector.getByRole("button", { name: /Orbbec/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("on a phone, choosing a part brings its details into view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("projects/lite3/");
+  const inspector = page.getByRole("region", { name: "System inspector" });
+  await inspector.getByRole("button", { name: /Livox/ }).click();
+  await expect(inspector.getByRole("heading", { name: "Livox MID-360 LiDAR" })).toBeInViewport();
+});
+
+test("the phone menu opens, navigates and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Black Box" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Black Box" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the DalLegs carriage moves and resets", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("projects/dallegs/");
+  const x = page.getByRole("slider").first();
+  await expect(x).toHaveValue("0.5");
+  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(x).not.toHaveValue("0.5");
+  await page.getByRole("button", { name: /reset/i }).click();
+  await expect(x).toHaveValue("0.5");
+});

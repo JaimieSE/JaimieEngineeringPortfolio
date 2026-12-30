@@ -1,136 +1,121 @@
 import Link from "next/link";
+import { AnnotatedRobot } from "@/components/home/annotated-robot";
 import { HeroMap } from "@/components/home/hero-map";
-import { Glyph } from "@/components/project/glyph";
+import { WorkTile } from "@/components/home/work-tile";
 import { Resume } from "@/components/ui/resume";
 import { incidentById } from "@/content/incidents";
 import { profile } from "@/content/profile";
-import { projectBySlug } from "@/content/projects";
 import { disciplineLabel } from "@/lib/labels";
 
 const evidence = [
-  { value: "95%", text: "fewer false wall cells after filtering LiDAR speckle", href: "/black-box#bb-002" },
-  { value: "6×", text: "faster map grid updates after vectorising", href: "/black-box#bb-002" },
-  { value: "15 s", text: "for the DalLegs team robot to cross a 1 × 1 m test wall, operator controlled", href: "/projects/dallegs" },
-  { value: "10+", text: "root cause analyses written during my internship", href: "/projects/innowave" },
+  { value: "95%", label: "False wall cells removed", context: "Lite3 LiDAR map", href: "/black-box#bb-002" },
+  { value: "6×", label: "Faster grid updates", context: "Lite3, after vectorising", href: "/black-box#bb-002" },
+  { value: "15 s", label: "To cross a 1 × 1 m test wall", context: "DalLegs team, operator controlled", href: "/projects/dallegs" },
+  { value: "10+", label: "Root cause analyses", context: "Written at Innowave", href: "/projects/innowave" },
 ];
 
-const featured = [
-  { slug: "innowave", span: "lg:col-span-7" },
-  { slug: "mazda-counter", span: "lg:col-span-5" },
-  { slug: "dallegs", span: "lg:col-span-5" },
-  { slug: "inverter", span: "lg:col-span-7" },
+const records = [
+  { id: "bb-001", evidence: 0 },
+  { id: "bb-003", evidence: 1 },
+  { id: "bb-006", evidence: 0 },
+  { id: "bb-005", evidence: 0 },
 ];
 
 export default function Home() {
-  const lite3 = projectBySlug("lite3");
   return (
     <>
-      <section className="shell grid gap-8 pt-6 pb-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:pt-10">
-        <div className="flex flex-col justify-between gap-10">
-          <div>
-            <h1 className="text-[clamp(2.75rem,6.2vw,5.75rem)]">{profile.tagline}</h1>
-            <p className="mt-6 max-w-[48ch] text-lg">
-              I&apos;m {profile.name}, a final-year engineering student at SUTD specialising in robotics. I join hardware and software into machines that move, and find out why when they don&apos;t. Graduating {profile.graduating}.
+      <section className="relative overflow-hidden border-b border-titanium/60">
+        <div className="shell relative lg:h-[min(41rem,calc(100svh-11.5rem))] lg:min-h-[34rem]">
+          <div className="relative z-10 flex h-full flex-col justify-center pt-10 lg:w-[46%] lg:pt-0">
+            <h1 className="text-[clamp(2.6rem,4.9vw,4.6rem)] leading-[1.02] font-semibold">{profile.tagline}</h1>
+            <p className="mt-6 max-w-[46ch] text-lg leading-relaxed">
+              I&apos;m {profile.name}, a final-year engineering student at SUTD specialising in robotics. I join hardware and software into machines that move, and find out why when they don&apos;t.
             </p>
-          </div>
-          <div>
-            <div className="flex flex-wrap gap-3">
-              <Link className="btn btn-primary" href="/projects">Explore work</Link>
-              <Link className="btn" href="/recruiter">Recruiter view</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link className="cut inline-flex min-h-13 items-center bg-signal px-7 font-medium transition-colors hover:bg-carbon hover:text-ceramic" href="/projects">Explore my work</Link>
+              <Link className="inline-flex min-h-13 items-center border-[1.5px] border-carbon px-7 font-medium transition-colors hover:bg-carbon hover:text-ceramic" href="/recruiter">Recruiter view</Link>
               {profile.resume && <Resume />}
             </div>
+            <p className="mt-6 text-sm text-muted">Graduating {profile.graduating}. Open to roles in Singapore, abroad or remote.</p>
+          </div>
+          <div className="mt-4 pb-6 lg:absolute lg:top-1/2 lg:right-0 lg:mt-0 lg:w-[min(63%,54rem)] lg:-translate-y-1/2 lg:pb-0">
+            <AnnotatedRobot mode="link" />
           </div>
         </div>
-        <HeroMap />
       </section>
 
-      <section aria-label="Recorded results" className="shell pb-20">
-        <ul className="grid border-t-2 border-carbon sm:grid-cols-2 lg:grid-cols-4">
-          {evidence.map((e) => (
-            <li key={e.value} className="border-b border-titanium/50">
-              <Link href={e.href} className="block h-full py-5 pr-6 decoration-signal decoration-2 underline-offset-4 hover:underline">
-                <span className="font-display block text-4xl">{e.value}</span>
-                <span className="mt-1 block max-w-[28ch]">{e.text}</span>
+      <section aria-label="Recorded results" className="border-b border-titanium/60">
+        <ul className="shell grid grid-cols-2 lg:grid-cols-4">
+          {evidence.map((e, i) => (
+            <li key={e.label} className={`${i % 2 ? "border-l border-titanium/60 pl-4 sm:pl-6" : ""} ${i > 1 ? "max-lg:border-t max-lg:border-titanium/60" : ""} ${i === 2 ? "lg:border-l lg:border-titanium/60 lg:pl-6" : ""}`}>
+              <Link href={e.href} className="group flex h-full flex-col gap-x-4 gap-y-1 py-5 pr-3 sm:flex-row sm:items-center">
+                <span className="font-display text-[2.6rem] leading-none font-semibold tracking-tight tabular-nums xl:text-5xl">{e.value}</span>
+                <span className="text-sm leading-snug"><span className="block font-medium decoration-signal decoration-2 underline-offset-4 group-hover:underline">{e.label}</span><span className="text-muted">{e.context}</span></span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="on-dark">
-        <div className="shell grid gap-10 py-20 lg:grid-cols-[1.3fr_1fr] lg:py-28">
-          <div>
-            <h2 className="text-[clamp(2.5rem,6vw,5.5rem)]">{lite3.headline}</h2>
-            <p className="mt-6 max-w-[56ch] text-lg text-muted-dark">{lite3.summary}</p>
-            <Link className="btn btn-primary mt-8" href="/projects/lite3">Read the Lite3 case study</Link>
-          </div>
-          <dl className="self-end divide-y divide-titanium/40 border-y border-titanium/40">
-            {[
-              ["Team result", "55/100 ground score, one mission completed"],
-              ["Autonomy", "Fully autonomous locomotion, no teleoperation"],
-              ["My role", lite3.role],
-              ["Team", lite3.team],
-            ].map(([term, detail]) => (
-              <div key={term} className="grid grid-cols-[7rem_1fr] gap-4 py-4"><dt className="text-muted-dark">{term}</dt><dd>{detail}</dd></div>
-            ))}
-          </dl>
+      <section className="shell py-14 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <h2 className="text-4xl font-semibold sm:text-5xl">Selected work</h2>
+          <p className="text-sm text-muted">Images are concept renders, not project hardware, photos or CAD.</p>
         </div>
-      </section>
-
-      <section className="shell py-20 lg:py-28">
-        <h2 className="text-4xl sm:text-5xl">More engineering work</h2>
-        <ul className="mt-10 grid gap-x-10 gap-y-14 lg:grid-cols-12">
-          {featured.map(({ slug, span }) => {
-            const p = projectBySlug(slug);
-            return (
-              <li key={slug} className={`${span} border-t-2 border-carbon pt-5`}>
-                <div className="max-w-md"><Glyph slug={slug} /></div>
-                <h3 className="mt-6 text-3xl"><Link className="decoration-signal decoration-2 underline-offset-4 hover:underline" href={`/projects/${slug}`}>{p.headline}</Link></h3>
-                <p className="mt-3 max-w-[52ch]">{p.summary}</p>
-                <p className="mt-2 text-sm text-muted">{p.status}</p>
-              </li>
-            );
-          })}
+        <ul className="mt-7 grid gap-4 lg:grid-cols-12">
+          <WorkTile slug="lite3" className="lg:col-span-7 lg:min-h-[35rem]" size="text-4xl sm:text-5xl" />
+          <WorkTile slug="innowave" className="lg:col-span-5" size="text-3xl" />
+          <WorkTile slug="mazda-counter" className="lg:col-span-4 lg:min-h-[27rem]" />
+          <WorkTile slug="dallegs" className="lg:col-span-4" />
+          <WorkTile slug="inverter" className="lg:col-span-4" />
         </ul>
-        <p className="mt-10 text-sm text-muted">Drawings are illustrative line schematics, not project CAD.</p>
+        <p className="mt-6"><Link className="link font-medium" href="/projects">See all ten projects</Link></p>
       </section>
 
       <section className="on-dark">
-        <div className="shell grid gap-10 py-20 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <h2 className="text-4xl sm:text-5xl">The Black Box</h2>
-            <p className="mt-5 max-w-[46ch] text-muted-dark">Things that broke, the evidence they left behind and what I changed.</p>
-            <Link className="btn mt-8" href="/black-box">Open all six incidents</Link>
+        <div className="shell grid gap-10 py-14 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:py-20">
+          <div className="flex flex-col justify-between gap-8">
+            <div>
+              <h2 className="text-4xl font-semibold sm:text-5xl">The Black Box</h2>
+              <p className="mt-4 max-w-[46ch] text-lg text-muted-dark">Things that broke, the evidence they left behind and what I changed.</p>
+            </div>
+            <ul className="grid gap-px border border-[#323a40] bg-[#323a40] sm:grid-cols-2">
+              {records.map(({ id, evidence: n }) => {
+                const i = incidentById(id);
+                return (
+                  <li key={id}>
+                    <Link href={`/black-box#${id}`} className="group flex h-full flex-col bg-[#1b2024] p-5 outline-offset-[-3px]! transition-colors hover:bg-[#262d32]">
+                      <span className="font-mono text-3xl tracking-tight text-mint">{i.evidence[n].value}</span>
+                      <span className="mt-1 text-sm text-muted-dark">{i.evidence[n].label}</span>
+                      <span className="font-display mt-5 text-lg leading-tight decoration-signal decoration-2 underline-offset-4 group-hover:underline">{i.title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <p><Link className="link font-medium" href="/black-box">Open all five records</Link></p>
           </div>
-          <ul className="divide-y divide-titanium/40 border-y border-titanium/40">
-            {["bb-001", "bb-002", "bb-003", "bb-005"].map(incidentById).map((i) => (
-              <li key={i.id}>
-                <Link href={`/black-box#${i.id}`} className="block py-5 decoration-signal decoration-2 underline-offset-4 hover:underline">
-                  <span className="font-display block text-2xl">{i.title}</span>
-                  <span className="mt-1 block text-muted-dark">{i.symptom}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <HeroMap />
         </div>
       </section>
 
-      <section className="shell grid gap-14 py-20 lg:grid-cols-2">
+      <section className="shell grid gap-12 py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-20 lg:py-20">
         <div>
-          <h2 className="text-4xl">Browse by the role you are hiring for</h2>
-          <ul className="mt-6 divide-y divide-titanium/50 border-y border-titanium/50">
+          <h2 className="text-3xl font-semibold sm:text-4xl">Browse by role</h2>
+          <ul className="mt-6 grid gap-px border border-titanium/60 bg-titanium/60 sm:grid-cols-2">
             {Object.entries(disciplineLabel).map(([id, label]) => (
-              <li key={id}><Link className="flex min-h-14 items-center text-lg decoration-signal decoration-2 underline-offset-4 hover:underline" href={`/projects?focus=${id}`}>{label}</Link></li>
+              <li key={id}><Link className="font-display flex h-full min-h-24 items-end bg-ceramic p-5 text-xl outline-offset-[-3px]! transition-colors hover:bg-carbon hover:text-ceramic" href={`/projects?focus=${id}`}>{label}</Link></li>
             ))}
           </ul>
+          <p className="mt-6">Or walk the <Link className="link font-medium" href="/workbench">Workbench</Link>, where projects are grouped by station.</p>
         </div>
         <div>
-          <h2 className="text-4xl">Graduating {profile.graduating}</h2>
-          <p className="mt-6 max-w-[50ch] text-lg">{profile.seeking}</p>
-          <p className="mt-3 max-w-[50ch]">{profile.degree}, {profile.school}. {profile.focus}.</p>
-          <div className="my-6 flex flex-wrap gap-3">
-            <Link className="btn btn-primary" href="/contact">Contact</Link>
-            <Link className="btn" href="/workbench">Visit the Workbench</Link>
+          <h2 className="text-3xl font-semibold sm:text-4xl">Graduating {profile.graduating}</h2>
+          <p className="mt-5 max-w-[50ch] text-lg">{profile.seeking}</p>
+          <p className="mt-3 max-w-[50ch] text-muted">{profile.degree}, {profile.school}. {profile.focus}.</p>
+          <div className="my-7 flex flex-wrap gap-3">
+            <Link className="cut inline-flex min-h-13 items-center bg-signal px-7 font-medium transition-colors hover:bg-carbon hover:text-ceramic" href="/contact">Contact</Link>
+            <Link className="inline-flex min-h-13 items-center border-[1.5px] border-carbon px-7 font-medium transition-colors hover:bg-carbon hover:text-ceramic" href="/skills">Skills and evidence</Link>
           </div>
           <Resume />
         </div>

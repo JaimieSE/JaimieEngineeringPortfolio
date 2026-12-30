@@ -1,21 +1,32 @@
-import { COLS, ROWS, type Grid } from "@/lib/sim/occupancy";
+import { COLS, PER_CELL, ROWS, type Grid } from "@/lib/sim/occupancy";
 
-const cells = (grid: Grid, keep: (i: number) => boolean) => {
+const cells = (grid: Grid, inset: number, keep: (i: number) => boolean) => {
   let d = "";
-  grid.forEach((on, i) => { if (on && keep(i)) d += `M${i % COLS} ${Math.floor(i / COLS)}h1v1h-1z`; });
+  grid.forEach((on, i) => { if (on && keep(i)) d += `M${(i % COLS) + inset} ${Math.floor(i / COLS) + inset}h${1 - 2 * inset}v${1 - 2 * inset}h${2 * inset - 1}z`; });
   return d;
 };
+
+function gridLines(step: number) {
+  let d = "";
+  for (let x = 0.5; x < COLS; x += step) d += `M${x} 0V${ROWS}`;
+  for (let y = 0.5; y < ROWS; y += step) d += `M0 ${y}H${COLS}`;
+  return d;
+}
 
 /** Draws the synthetic arena. Cells in `grid` but not in `walls` are speckle. */
 export function ArenaMap({ walls, grid, path, label }: { walls: Grid; grid: Grid; path?: number[] | null; label: string }) {
   const point = (i: number) => `${(i % COLS) + 0.5} ${Math.floor(i / COLS) + 0.5}`;
   return (
     <svg viewBox={`-0.5 -0.5 ${COLS + 1} ${ROWS + 1}`} role="img" aria-label={label} className="block w-full">
-      <path d={cells(grid, (i) => !!walls[i])} className="fill-ceramic" />
-      <path d={cells(grid, (i) => !walls[i])} className="fill-mint" />
-      {path && <path d={`M${path.map(point).join("L")}`} pathLength={1} className="route fill-none stroke-signal" strokeWidth={0.7} />}
-      <circle cx={4.5} cy={20.5} r={1.1} className="fill-signal" />
-      <circle cx={36.5} cy={4.5} r={0.95} className="fill-none stroke-signal" strokeWidth={0.5} />
+      <path d={gridLines(1)} className="fill-none stroke-ceramic/10" strokeWidth={0.05} />
+      <path d={gridLines(PER_CELL)} className="fill-none stroke-ceramic/30" strokeWidth={0.07} />
+      <path d={cells(grid, 0, (i) => !!walls[i])} className="fill-ceramic" />
+      <path d={cells(grid, 0.14, (i) => !walls[i])} className="fill-mint" />
+      {path && <path d={`M${path.map(point).join("L")}`} pathLength={1} className="route fill-none stroke-signal" strokeWidth={0.4} strokeLinejoin="round" />}
+      <circle cx={4.5} cy={20.5} r={1.5} className="fill-signal/25" />
+      <path d="M4.5 19.3l1 2.2-1-.55-1 .55z" className="fill-signal stroke-signal" strokeWidth={0.2} strokeLinejoin="round" />
+      <circle cx={36.5} cy={4.5} r={1.05} className="fill-none stroke-signal" strokeWidth={0.25} />
+      <path d="M36.5 2.7v3.6M34.7 4.5h3.6" className="stroke-signal" strokeWidth={0.25} />
     </svg>
   );
 }

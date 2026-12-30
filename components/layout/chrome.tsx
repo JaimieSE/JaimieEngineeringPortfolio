@@ -1,27 +1,18 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
-
-const nav = [
-  ["/projects", "Work"],
-  ["/workbench", "Workbench"],
-  ["/black-box", "Black Box"],
-  ["/skills", "Skills"],
-  ["/about", "About"],
-  ["/contact", "Contact"],
-  ["/recruiter", "Recruiter view"],
-] as const;
+import { Nav } from "./nav";
 
 export function Header() {
   return (
-    <header className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4">
-      <Link href="/" className="font-display flex min-h-11 items-center text-lg font-medium">The Integration Lab</Link>
-      <nav aria-label="Main">
-        <ul className="flex flex-wrap gap-x-5 text-[0.95rem]">
-          {nav.map(([href, label]) => (
-            <li key={href}><Link href={href} className="flex min-h-11 items-center decoration-signal decoration-2 underline-offset-4 hover:underline">{label}</Link></li>
-          ))}
-        </ul>
-      </nav>
+    <header className="relative z-20 border-b border-titanium/60 bg-ceramic">
+      <div className="shell flex items-center justify-between gap-6">
+        <Link href="/" className="flex min-h-16 items-center gap-3">
+          <svg viewBox="0 0 34 22" aria-hidden className="h-4.5 fill-signal"><path d="M9 0h7L7 22H0zM27 0h7l-9 22h-7z" /></svg>
+          <span className="font-display text-lg leading-none font-semibold tracking-tight">The Integration Lab</span>
+          <span className="hidden border-l border-titanium pl-3 text-[0.95rem] leading-none sm:inline">{profile.name}</span>
+        </Link>
+        <Nav />
+      </div>
     </header>
   );
 }
