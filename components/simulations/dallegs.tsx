@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Fader, Instrument, Readout } from "@/components/ui/instrument";
 import { Cable, Carriage, HardwareDefs, Pulley, PulleyMount, Winch } from "@/components/simulations/dallegs-hardware";
+import { Key, ResetKey } from "@/components/simulations/plot";
 import { between, cableLengths, type Point } from "@/lib/sim/winch";
 
 const START: Point = { x: 0.5, y: 0.5 };
@@ -152,12 +153,7 @@ export function DallegsDemo() {
               </svg>
               {action}
             </button>
-            <button type="button" className="key" onClick={() => { towardB.current = false; place(START); }}>
-              <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
-                <path d="M13.5 8.500A5.5 5.5 0 1 1 11.6 4.300M12.2 1.200V4.800H8.6" />
-              </svg>
-              Reset
-            </button>
+            <ResetKey onClick={() => { towardB.current = false; place(START); }} />
           </div>
         </div>
       </div>
@@ -175,15 +171,6 @@ function extend(path: Point[], next: Point) {
   const last = path.at(-1);
   if (last && Math.hypot(next.x - last.x, next.y - last.y) < 0.022) return path;
   return [...path, next].slice(-40);
-}
-
-function Key({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <li className="flex items-center gap-2">
-      <svg viewBox="0 0 22 12" width={22} height={12} fill="none" aria-hidden="true">{children}</svg>
-      {name}
-    </li>
-  );
 }
 
 function Spot({ x = 11, y = 6 }: { x?: number; y?: number }) {

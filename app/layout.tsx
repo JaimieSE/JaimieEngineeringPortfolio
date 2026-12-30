@@ -20,10 +20,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body>
+      <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-signal focus:p-3">Skip to content</a>
         <Header />
-        <main id="main">{children}</main>
+        <main id="main" className="grow">{children}</main>
         <Footer />
       </body>
     </html>

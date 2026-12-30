@@ -152,3 +152,19 @@ test("robot labels and the concept caption are never cut off or over the headlin
       expect(clipped, `${route || "home"} at ${width}px`).toEqual([]);
     }
 });
+
+test("the incident index jumps to a record, and records collapse", async ({ page }) => {
+  await page.goto("black-box/");
+  await page.getByRole("navigation", { name: "Incidents" }).getByRole("link", { name: /The computer that ran near/ }).click();
+  const record = page.locator("#bb-003");
+  await expect(record).toBeInViewport();
+  await expect(record.getByRole("heading", { name: "Finding" })).toBeVisible();
+  await record.getByText("Investigation", { exact: true }).click();
+  await expect(record.getByRole("heading", { name: "Finding" })).toBeHidden();
+});
+
+test("the recruiter view prints on two pages", async ({ page }) => {
+  await page.goto("recruiter/");
+  const pdf = await page.pdf({ format: "A4", margin: { top: "12mm", bottom: "12mm", left: "13mm", right: "13mm" } });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+});

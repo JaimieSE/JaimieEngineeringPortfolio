@@ -1,4 +1,5 @@
 import { AnnotatedRobot } from "@/components/home/annotated-robot";
+import { Slash } from "@/components/project/slash";
 import { projectBySlug } from "@/content/projects";
 
 const figures = [
@@ -15,7 +16,7 @@ export function Lite3Hero() {
     <header className="border-b border-titanium/60">
       <div className="shell relative overflow-hidden xl:h-[37rem]">
         <div className="relative z-10 flex h-full flex-col justify-center pt-9 xl:w-[43%] xl:pt-0">
-          <p className="ml-1 flex items-center gap-2.5 font-medium"><span aria-hidden className="h-4 w-1.5 -skew-x-[22deg] bg-signal" />{p.title}</p>
+          <p className="ml-1 flex items-center gap-2.5 font-medium"><Slash />{p.title}</p>
           <h1 className="mt-3 text-[clamp(2.75rem,5vw,4.75rem)] font-semibold">{p.headline}</h1>
           <p className="mt-5 max-w-[48ch] text-lg leading-relaxed">{p.summary}</p>
           <p className="mt-3 max-w-[48ch] text-muted">{p.role}. {p.when}, team of 3.</p>

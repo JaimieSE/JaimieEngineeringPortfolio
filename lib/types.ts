@@ -50,6 +50,8 @@ export interface Incident {
   disciplines: Discipline[];
   symptom: string;
   evidence: { value: string; label: string }[];
+  /** Documented values drawn to one scale, where `of` is the full length. */
+  bars?: { of: number; note: string; items: { label: string; text: string; value: number; alert?: boolean }[] };
   finding: string;
   action: string;
   outcome: string;

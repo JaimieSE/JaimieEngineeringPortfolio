@@ -1,18 +1,13 @@
 import Link from "next/link";
+import { RecordTile } from "@/components/black-box/record-tile";
 import { AnnotatedRobot } from "@/components/home/annotated-robot";
+import { HeadlineStrip } from "@/components/home/headline-strip";
 import { HeroMap } from "@/components/home/hero-map";
 import { WorkTile } from "@/components/home/work-tile";
+import { ConceptNote } from "@/components/project/concept-image";
 import { Resume } from "@/components/ui/resume";
-import { incidentById } from "@/content/incidents";
 import { profile } from "@/content/profile";
 import { disciplineLabel } from "@/lib/labels";
-
-const evidence = [
-  { value: "95%", label: "False wall cells removed", context: "Lite3 LiDAR map", href: "/black-box#bb-002" },
-  { value: "6×", label: "Faster grid updates", context: "Lite3, after vectorising", href: "/black-box#bb-002" },
-  { value: "15 s", label: "To cross a 1 × 1 m test wall", context: "DalLegs team, operator controlled", href: "/projects/dallegs" },
-  { value: "10+", label: "Root cause analyses", context: "Written at Innowave", href: "/projects/innowave" },
-];
 
 const records = [
   { id: "bb-001", evidence: 0 },
@@ -45,22 +40,13 @@ export default function Home() {
       </section>
 
       <section aria-label="Recorded results" className="border-b border-titanium/60">
-        <ul className="shell grid grid-cols-2 lg:grid-cols-4">
-          {evidence.map((e, i) => (
-            <li key={e.label} className={`${i % 2 ? "border-l border-titanium/60 pl-4 sm:pl-6" : ""} ${i > 1 ? "max-lg:border-t max-lg:border-titanium/60" : ""} ${i === 2 ? "lg:border-l lg:border-titanium/60 lg:pl-6" : ""}`}>
-              <Link href={e.href} className="group flex h-full flex-col gap-x-4 gap-y-1 py-5 pr-3 sm:flex-row sm:items-center">
-                <span className="font-display text-[2.6rem] leading-none font-semibold tracking-tight tabular-nums xl:text-5xl">{e.value}</span>
-                <span className="text-sm leading-snug"><span className="block font-medium decoration-signal decoration-2 underline-offset-4 group-hover:underline">{e.label}</span><span className="text-muted">{e.context}</span></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <HeadlineStrip className="shell" />
       </section>
 
       <section className="shell py-14 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
           <h2 className="text-4xl font-semibold sm:text-5xl">Selected work</h2>
-          <p className="text-sm text-muted">Images are concept renders, not project hardware, photos or CAD.</p>
+          <ConceptNote />
         </div>
         <ul className="mt-7 grid gap-4 lg:grid-cols-12">
           <WorkTile slug="lite3" className="lg:col-span-7 lg:min-h-[35rem]" size="text-4xl sm:text-5xl" />
@@ -80,18 +66,7 @@ export default function Home() {
               <p className="mt-4 max-w-[46ch] text-lg text-muted-dark">Things that broke, the evidence they left behind and what I changed.</p>
             </div>
             <ul className="grid gap-px border border-[#323a40] bg-[#323a40] sm:grid-cols-2">
-              {records.map(({ id, evidence: n }) => {
-                const i = incidentById(id);
-                return (
-                  <li key={id}>
-                    <Link href={`/black-box#${id}`} className="group flex h-full flex-col bg-[#1b2024] p-5 outline-offset-[-3px]! transition-colors hover:bg-[#262d32]">
-                      <span className="font-mono text-3xl tracking-tight text-mint">{i.evidence[n].value}</span>
-                      <span className="mt-1 text-sm text-muted-dark">{i.evidence[n].label}</span>
-                      <span className="font-display mt-5 text-lg leading-tight decoration-signal decoration-2 underline-offset-4 group-hover:underline">{i.title}</span>
-                    </Link>
-                  </li>
-                );
-              })}
+              {records.map((r) => <li key={r.id}><RecordTile {...r} /></li>)}
             </ul>
             <p><Link className="link font-medium" href="/black-box">Open all five records</Link></p>
           </div>

@@ -5,9 +5,9 @@ export const metadata: Metadata = { title: "Work", description: "Robotics, autom
 
 export default function Projects() {
   return (
-    <div className="shell py-12 lg:py-16">
-      <h1 className="text-5xl sm:text-7xl">Work</h1>
-      <p className="mt-5 mb-8 max-w-[60ch] text-lg">Every project states what I did, what teammates did and what is still unverified.</p>
+    <div className="shell py-10 lg:py-14">
+      <h1 className="page-title">Work</h1>
+      <p className="mt-4 mb-7 max-w-[60ch] text-lg">Every project states what I did, what teammates did and what is still unverified.</p>
       <Archive />
     </div>
   );

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ownershipLabel } from "@/lib/labels";
 import type { Ownership, Statement } from "@/lib/types";
 
@@ -23,13 +24,15 @@ const order: Ownership[] = ["mine", "team", "teammate", "external", "ongoing", "
 
 /** Statements grouped by who they belong to, so no claim appears without an owner. */
 export function Statements({ items }: { items: Statement[] }) {
+  const groups = order.filter((o) => items.some((i) => i.owner === o));
+  const lead = groups[0] === "mine" && groups.length > 1;
   return (
-    <div className="divide-y divide-titanium/50 border-y border-titanium/50">
-      {order.filter((o) => items.some((i) => i.owner === o)).map((owner) => (
-        <div key={owner} className="grid gap-2 py-5 md:grid-cols-[14rem_1fr] md:gap-8">
+    <div className={`grid gap-4 ${lead ? "lg:grid-cols-[1.6fr_1fr]" : groups.length > 1 ? "lg:grid-cols-2" : ""}`}>
+      {groups.map((owner) => (
+        <div key={owner} style={{ "--rest": groups.length - 1 } as CSSProperties} className={`border border-t-4 border-titanium/50 p-5 sm:p-6 ${owner === "mine" ? "border-t-signal bg-[#fbfaf6]" : ""} ${lead && owner === "mine" ? "lg:row-[span_var(--rest)]" : ""}`}>
           <OwnershipTag owner={owner} />
-          <ul className="max-w-[68ch] space-y-2">
-            {items.filter((i) => i.owner === owner).map((i) => <li key={i.text}>{i.text}</li>)}
+          <ul className={`mt-3 divide-y divide-titanium/40 ${owner === "mine" ? "text-lg leading-snug" : ""}`}>
+            {items.filter((i) => i.owner === owner).map((i) => <li key={i.text} className="max-w-[68ch] py-3 last:pb-0">{i.text}</li>)}
           </ul>
         </div>
       ))}
