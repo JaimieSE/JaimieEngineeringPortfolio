@@ -28,6 +28,25 @@ Requires Node.js 22. The build downloads fonts from Google Fonts and self-hosts 
 
 To add a project, add an entry to `content/projects.ts`. Unit tests check that every cross-reference resolves.
 
+## Mission replay recordings
+
+The Lite3 page can replay one recorded run. No recording is published, so the page says so. A visitor can open a file from their own device; it is read in the browser and never uploaded.
+
+A recording is one JSON file:
+
+```json
+{
+  "title": "Run name",
+  "source": "recorded",
+  "pose": { "samples": [[0.0, 1.2, 3.4, 1.57], [0.1, 1.3, 3.4, 1.55]], "maxGap": 0.5 },
+  "channels": [{ "name": "Computer temperature", "unit": "°C", "samples": [[0, 61.5], [1, null]] }],
+  "events": [{ "t": 0.1, "label": "Navigation goal sent", "incident": "bb-005" }],
+  "map": { "resolution": 0.05, "origin": [0, 0], "rows": ["####", "#..#", "#??#"] }
+}
+```
+
+The numbers above only show the format. Times are seconds on one shared clock. Pose samples are `[t, x, y, yaw]` in metres and radians. Use `"source": "synthetic"` for made-up data, which the replay then labels as such. Missing data is shown as missing, never filled in. The full rules are in `lib/telemetry.ts`.
+
 ## Deployment
 
 The site is a static export. Two build-time variables describe where it will live:

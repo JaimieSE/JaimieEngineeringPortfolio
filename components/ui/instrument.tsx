@@ -1,12 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** Instrument shell: title bar, body, and a footer that keeps illustration apart from recorded fact. */
-export function Instrument({ title, subtitle, legend, notice, recorded, heading: Heading = "h3", children }: {
+export function Instrument({ title, subtitle, legend, notice, noticeTitle = "Illustrative model", recorded, heading: Heading = "h3", children }: {
   title: string;
   heading?: "h2" | "h3";
   subtitle: string;
   legend?: ReactNode;
   notice: string;
+  noticeTitle?: string;
   recorded?: string;
   children: ReactNode;
 }) {
@@ -21,7 +22,7 @@ export function Instrument({ title, subtitle, legend, notice, recorded, heading:
       </header>
       <div className="p-3 sm:p-6">{children}</div>
       <footer className="grid gap-x-10 gap-y-4 border-t border-[#2f363b] px-4 py-4 text-sm leading-relaxed sm:px-7 md:grid-cols-2">
-        <p className="text-muted-dark"><strong className="block font-medium text-ceramic">Illustrative model</strong>{notice}</p>
+        <p className="text-muted-dark"><strong className="block font-medium text-ceramic">{noticeTitle}</strong>{notice}</p>
         {recorded && <p className="text-muted-dark"><strong className="block font-medium text-mint">Recorded on the project</strong>{recorded}</p>}
       </footer>
     </section>

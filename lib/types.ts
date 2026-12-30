@@ -8,7 +8,7 @@ export interface Statement {
 
 export type Discipline = "robotics" | "automation" | "mechatronics" | "field";
 export type StationId = "arena" | "automation" | "motion" | "electronics" | "software";
-export type DemoId = "architecture" | "lidar" | "odometry" | "dallegs" | "inverter";
+export type DemoId = "architecture" | "lidar" | "odometry" | "replay" | "dallegs" | "inverter";
 
 /** A development stage. Stages are categories, not dated events, unless `date` is documented. */
 export interface Stage {

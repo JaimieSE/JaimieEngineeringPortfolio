@@ -7,6 +7,7 @@ export const demos: Record<DemoId, ComponentType> = {
   architecture: dynamic(() => import("@/components/diagrams/architecture").then((m) => m.ArchitectureDiagram)),
   lidar: dynamic(() => import("./lidar").then((m) => m.LidarDemo)),
   odometry: dynamic(() => import("./odometry").then((m) => m.OdometryDemo)),
+  replay: dynamic(() => import("@/components/telemetry/replay").then((m) => m.MissionReplay)),
   dallegs: dynamic(() => import("./dallegs").then((m) => m.DallegsDemo)),
   inverter: dynamic(() => import("./inverter").then((m) => m.InverterDemo)),
 };

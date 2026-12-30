@@ -46,6 +46,7 @@ export function ArchitectureDiagram() {
 
   return (
     <Instrument
+      heading="h2"
       title="System inspector"
       subtitle="Select a part to trace what feeds it, what it drives and which work was mine."
       legend={
@@ -89,7 +90,7 @@ export function ArchitectureDiagram() {
 
           {archGroups.map((g) => (
             <div key={g.id} className="panel p-3 max-lg:relative lg:static lg:border-0 lg:bg-transparent lg:p-0">
-              <h4 className="font-body text-sm font-medium tracking-normal text-muted-dark lg:absolute lg:top-(--t) lg:left-(--l)" style={{ "--t": `calc(${g.frame[1]}% + 0.9rem)`, "--l": `calc(${g.frame[0]}% + 1rem)` } as CSSProperties}>{g.name}</h4>
+              <h3 className="font-body text-sm leading-normal font-medium tracking-normal text-muted-dark lg:absolute lg:top-(--t) lg:left-(--l)" style={{ "--t": `calc(${g.frame[1]}% + 0.9rem)`, "--l": `calc(${g.frame[0]}% + 1rem)` } as CSSProperties}>{g.name}</h3>
               <ul className="mt-2 grid grid-cols-2 gap-2 lg:contents">
                 {archNodes.filter((n) => n.group === g.id).map((n) => {
                   const selected = n === node;
@@ -125,7 +126,7 @@ export function ArchitectureDiagram() {
           <div>
             <div className="flex items-start gap-3">
               <NodeIcon id={node.id} className="mt-0.5 size-7 text-signal" />
-              <h4 className="font-display text-2xl leading-tight">{node.name}</h4>
+              <h3 className="font-display text-2xl leading-tight font-normal tracking-normal">{node.name}</h3>
             </div>
             <div className="mt-3"><OwnershipTag owner={node.owner} /></div>
           </div>

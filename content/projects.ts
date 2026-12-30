@@ -57,7 +57,7 @@ export const projects: Project[] = [
       { name: "Investigation: links", note: "LiDAR and IMU data drop out for 0.65 s.", state: "done", incident: "bb-006" },
       { name: "Competition", note: "55/100 with fully autonomous locomotion.", state: "done", date: "November 2026", incident: "bb-005" },
     ],
-    demos: ["architecture", "lidar", "odometry"],
+    demos: ["architecture", "lidar", "odometry", "replay"],
     related: ["dallegs", "innowave"],
   },
   {
