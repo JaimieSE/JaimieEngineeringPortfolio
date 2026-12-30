@@ -151,7 +151,7 @@ export const projects: Project[] = [
       { name: "Integration", note: "Raspberry Pi to ESP32 over MQTT.", state: "done" },
       { name: "Wall test", note: "1 × 1 m crossed in 15 s under operator control.", state: "done" },
     ],
-    demos: ["dallegs"],
+    demos: ["assembly", "dallegs"],
     related: ["lite3", "inverter"],
   },
   {

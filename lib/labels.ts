@@ -29,6 +29,7 @@ export const demoLabel: Record<DemoId, string> = {
   lidar: "LiDAR speckle filter",
   odometry: "Odometry plausibility check",
   replay: "Mission replay",
+  assembly: "Robot assembly",
   dallegs: "Winch geometry",
   inverter: "Inverter waveforms",
 };

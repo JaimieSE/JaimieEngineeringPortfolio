@@ -168,3 +168,17 @@ test("the recruiter view prints on two pages", async ({ page }) => {
   const pdf = await page.pdf({ format: "A4", margin: { top: "12mm", bottom: "12mm", left: "13mm", right: "13mm" } });
   expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
 });
+
+test("the DalLegs assembly opens each part from the picture and the buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("projects/dallegs/");
+  const r = page.getByRole("region", { name: "Robot assembly" });
+  await r.getByRole("button", { name: "Body" }).last().click();
+  await expect(r.getByRole("img", { name: /picture of the body/ })).toBeVisible();
+  await expect(r.getByText("Teammate contribution")).toBeVisible();
+  for (const name of ["Arm", "Brush", "Whole robot"]) {
+    await r.getByRole("button", { name }).press("Enter");
+    await expect(r.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect.poll(() => r.getByRole("img", { name: /CAD picture/ }).evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1140);
+  }
+});
