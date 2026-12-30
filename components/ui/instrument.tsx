@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** Instrument shell: title bar, body, and a footer that keeps illustration apart from recorded fact. */
-export function Instrument({ title, subtitle, legend, notice, recorded, children }: {
+export function Instrument({ title, subtitle, legend, notice, recorded, heading: Heading = "h3", children }: {
   title: string;
+  heading?: "h2" | "h3";
   subtitle: string;
   legend?: ReactNode;
   notice: string;
@@ -13,7 +14,7 @@ export function Instrument({ title, subtitle, legend, notice, recorded, children
     <section aria-label={title} className="instrument">
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-[#2f363b] px-4 py-4 sm:px-7 sm:py-5">
         <div>
-          <h3 className="text-2xl sm:text-[1.75rem]">{title}</h3>
+          <Heading className="text-2xl sm:text-[1.75rem]">{title}</Heading>
           <p className="mt-1 text-sm text-muted-dark">{subtitle}</p>
         </div>
         {legend}
