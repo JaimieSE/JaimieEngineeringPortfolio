@@ -49,9 +49,9 @@ test("choosing a role on the homepage opens a filtered archive", async ({ page }
   await expect(page.getByText("10 of 10 projects")).toBeVisible();
 });
 
-test("incident filters combine, and an empty result explains itself", async ({ page }) => {
-  await page.goto("black-box/?project=innowave&focus=robotics");
-  await expect(page.getByText("No incident matches both filters")).toBeVisible();
+test("incidents filter by discipline, and a link opens its record", async ({ page }) => {
+  await page.goto("black-box/?focus=field");
+  await expect(page.getByText("4 of 5 incidents")).toBeVisible();
   await page.goto("black-box/#bb-002");
   await expect(page.locator("#bb-002")).toBeInViewport();
 });

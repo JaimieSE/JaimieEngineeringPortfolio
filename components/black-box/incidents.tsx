@@ -9,8 +9,7 @@ import { projectBySlug } from "@/content/projects";
 import { demoLabel, disciplineLabel } from "@/lib/labels";
 import type { Discipline, Incident } from "@/lib/types";
 
-const projectOptions = [...new Set(incidents.map((i) => i.project))].map((slug): [string, string] => [slug, projectBySlug(slug).title]);
-const disciplineOptions = Object.entries(disciplineLabel);
+const disciplineOptions = [...new Set(incidents.flatMap((i) => i.disciplines))].map((d): [string, string] => [d, disciplineLabel[d]]);
 
 const Bars = ({ bars }: { bars: NonNullable<Incident["bars"]> }) => (
   <figure className="mt-5">
@@ -31,21 +30,15 @@ const Stage = ({ title, text }: { title: string; text: string }) => (
 );
 
 export function Incidents() {
-  const [project, setProject] = useQuery("project");
   const [discipline, setDiscipline] = useQuery("focus");
-  const active = (value: string, options: [string, string][]) => (options.some(([id]) => id === value) ? value : "");
-  const p = active(project, projectOptions);
-  const d = active(discipline, disciplineOptions);
-  const shown = incidents.filter((i) => (!p || i.project === p) && (!d || i.disciplines.includes(d as Discipline)));
+  const d = disciplineOptions.some(([id]) => id === discipline) ? discipline : "";
+  const shown = incidents.filter((i) => !d || i.disciplines.includes(d as Discipline));
 
   return (
     <>
-      <div className="space-y-3">
-        <Filter label="Filter by project" options={projectOptions} value={p} onChange={setProject} />
-        <Filter label="Filter by discipline" options={disciplineOptions} value={d} onChange={setDiscipline} />
-      </div>
+      <Filter label="Filter by discipline" options={disciplineOptions} value={d} onChange={setDiscipline} />
       <p aria-live="polite" className="mt-4 text-sm text-muted-dark">
-        {shown.length ? `${shown.length} of ${incidents.length} incidents` : "No incident matches both filters. Set one of them back to All."}
+        {`${shown.length} of ${incidents.length} incidents`}
       </p>
       <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[17rem_1fr]">
         {shown.length > 0 && (
