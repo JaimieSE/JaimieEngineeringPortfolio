@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { RecordTile } from "@/components/black-box/record-tile";
 import { WorkTile } from "@/components/home/work-tile";
 import { MediaFigure } from "@/components/media/media-figure";
-import { ConceptNote } from "@/components/project/concept-image";
 import { Lite3Hero } from "@/components/project/lite3-hero";
 import { ProjectHero } from "@/components/project/project-hero";
 import { Timeline } from "@/components/project/timeline";
@@ -108,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
           </Section>
         )}
         <Section title="Related projects">
-          {pictured.length > 0 && <><ul className="mb-3 grid gap-4 md:grid-cols-2">{pictured.map((r) => <WorkTile key={r.slug} slug={r.slug} />)}</ul><ConceptNote /></>}
+          {pictured.length > 0 && <ul className="mb-3 grid gap-4 md:grid-cols-2">{pictured.map((r) => <WorkTile key={r.slug} slug={r.slug} />)}</ul>}
           <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-lg">
             {related.filter((r) => !mediaFor(r.slug, "preview")).map((r) => <li key={r.slug}><Link className="link" href={`/projects/${r.slug}`}>{r.title}</Link></li>)}
             <li><Link className="link" href="/projects">All projects</Link></li>

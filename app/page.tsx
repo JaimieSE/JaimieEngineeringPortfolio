@@ -33,7 +33,7 @@ export default function Home() {
             <p className="mt-4 text-sm text-muted sm:mt-6">Graduating {profile.graduating}. Open to roles in Singapore, abroad or remote.</p>
           </div>
           <div className="mx-auto w-full max-w-72 pb-4 sm:max-w-3xl sm:mt-4 sm:pb-6 xl:absolute xl:max-w-none xl:top-1/2 xl:right-0 xl:mt-0 xl:w-[min(63%,54rem)] xl:-translate-y-1/2 xl:pb-0">
-            <AnnotatedRobot mode="link" />
+            <AnnotatedRobot />
           </div>
         </div>
       </section>

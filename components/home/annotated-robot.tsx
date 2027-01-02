@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useQuery } from "@/components/ui/use-query";
 import small from "@/public/images/concept/quadruped-1000.webp";
 import large from "@/public/images/concept/quadruped-2000.webp";
 
@@ -15,12 +12,7 @@ const parts = [
 
 const labelStyle = "group absolute block w-max border-b-2 border-carbon pb-1 text-sm leading-tight transition-colors hover:border-signal";
 
-export function AnnotatedRobot({ mode, dark = false }: { mode: "link" | "select"; dark?: boolean }) {
-  const [, setNode] = useQuery("node");
-  const show = (id: string) => {
-    setNode(id);
-    document.getElementById("architecture")?.scrollIntoView();
-  };
+export function AnnotatedRobot() {
   return (
     <figure className="relative">
       <div className="relative aspect-[4/3]">
@@ -30,26 +22,22 @@ export function AnnotatedRobot({ mode, dark = false }: { mode: "link" | "select"
         </picture>
         <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 hidden size-full overflow-visible md:block">
           {parts.map(({ node, anchor: [ax, ay], label: [lx, ly], side }) => (
-            <polyline key={node} points={`${ax},${ay} ${side === "right" ? lx + 21 : lx - 2},${ly + 6.35} ${side === "right" ? lx + 1 : lx + 6},${ly + 6.35}`} vectorEffect="non-scaling-stroke" strokeWidth={1.25} className={`fill-none ${dark ? "stroke-ceramic" : "stroke-carbon"}`} />
+            <polyline key={node} points={`${ax},${ay} ${side === "right" ? lx + 21 : lx - 2},${ly + 6.35} ${side === "right" ? lx + 1 : lx + 6},${ly + 6.35}`} vectorEffect="non-scaling-stroke" strokeWidth={1.25} className="fill-none stroke-carbon" />
           ))}
         </svg>
         <ul className="hidden md:block">
           {parts.map(({ node, name, role, anchor: [ax, ay], label: [lx, ly] }) => {
-            const content = <><strong className="block font-medium group-hover:underline">{name}</strong><span className={dark ? "text-muted-dark" : "text-muted"}>{role}</span></>;
             const position = { left: `min(${lx}%, calc(100% - 10rem))`, bottom: `${100 - ly - 6.5}%` };
-            const className = `${labelStyle} ${dark ? "border-ceramic" : ""}`;
             return (
               <li key={node}>
                 <span aria-hidden className="absolute size-2.5 -translate-1/2 rounded-full bg-signal ring-3 ring-signal/25" style={{ left: `${ax}%`, top: `${ay}%` }} />
-                {mode === "link"
-                  ? <Link href={`/projects/lite3?node=${node}#architecture`} className={className} style={position}>{content}</Link>
-                  : <button type="button" onClick={() => show(node)} className={`${className} text-left`} style={position}>{content}</button>}
+                <Link href={`/projects/lite3?node=${node}#architecture`} className={labelStyle} style={position}><strong className="block font-medium group-hover:underline">{name}</strong><span className="text-muted">{role}</span></Link>
               </li>
             );
           })}
         </ul>
       </div>
-      <figcaption className={`text-sm md:absolute md:right-0 md:-bottom-1 ${dark ? "text-muted-dark" : "text-muted"}`}>Concept render of a generic quadruped, not the Lite3.</figcaption>
+      <figcaption className="text-sm text-muted md:absolute md:right-0 md:-bottom-1">Concept render of a generic quadruped, not the Lite3.</figcaption>
     </figure>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProjectMedia } from "@/components/media/project-media";
-import { ConceptNote } from "@/components/project/concept-image";
 import { WorkbenchRoom } from "@/components/three/workbench-room";
 import { mediaFor } from "@/content/media";
 import { projects } from "@/content/projects";
@@ -10,8 +9,11 @@ import { stationLabel } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Workbench", description: "Projects arranged by the kind of bench they were built on." };
 
-const stationMedia = stations.map(({ image = "" }) => mediaFor(image, "hero") ?? mediaFor(image, "preview"));
-const allConcept = stationMedia.every((m) => !m || m.kind === "concept");
+// A player would sit under the card's overlay, so a project with a video shows its card picture.
+const stationMedia = stations.map(({ image = "" }) => {
+  const hero = mediaFor(image, "hero");
+  return hero?.kind === "video" ? mediaFor(image, "preview") : hero;
+});
 
 export default function Workbench() {
   return (
@@ -19,10 +21,7 @@ export default function Workbench() {
       <h1 className="page-title">Workbench</h1>
       <p className="mt-4 mb-7 max-w-[60ch] text-lg">The same projects, arranged by the kind of bench they were built on. Walk the room, or use the list.</p>
       <WorkbenchRoom />
-      <div className="mt-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
-        <h2 className="text-3xl font-semibold sm:text-4xl">All stations</h2>
-        {allConcept && <ConceptNote />}
-      </div>
+      <h2 className="mt-12 text-3xl font-semibold sm:text-4xl">All stations</h2>
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
         {stations.map(({ id, about }, i) => {
           const picture = stationMedia[i];
@@ -33,7 +32,7 @@ export default function Workbench() {
                 <div>
                   <h3 className="text-3xl font-medium">{stationLabel[id]}</h3>
                   <p className="mt-2 text-muted-dark">{about}</p>
-                  {picture && !allConcept && <p className="mt-2 text-sm text-muted-dark">Picture: {picture.caption}.</p>}
+                  {picture && <p className="mt-2 text-sm text-muted-dark">Picture: {picture.caption}.</p>}
                 </div>
                 <ul className={`divide-y divide-titanium/40 ${picture ? "mt-auto pt-5" : "max-md:pt-5"}`}>
                   {projects.filter((p) => p.station === id).map((p) => (

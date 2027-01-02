@@ -102,8 +102,6 @@ test("robot annotations open the matching part in the inspector", async ({ page 
   await expect(page).toHaveURL(/node=lidar/);
   const inspector = page.getByRole("region", { name: "System inspector" });
   await expect(inspector.getByRole("button", { name: /Livox/ })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /^RGB-D camera/ }).click();
-  await expect(inspector.getByRole("button", { name: /Orbbec/ })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("on a phone, choosing a part brings its details into view", async ({ page }) => {
@@ -135,23 +133,22 @@ test("the DalLegs carriage moves and resets", async ({ page }) => {
 });
 
 test("robot labels and the concept caption are never cut off or over the headline", async ({ page }) => {
-  for (const route of ["", "projects/lite3/"])
-    for (const width of [768, 1024, 1280, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(route);
-      const clipped = await page.locator("figure:has(picture)").evaluate((figure) => {
-        let box = figure.parentElement!;
-        while (box !== document.body && getComputedStyle(box).overflow !== "hidden") box = box.parentElement!;
-        const limit = box.getBoundingClientRect();
-        const text = document.createRange();
-        text.selectNodeContents(document.querySelector("h1")!);
-        const lines = [...text.getClientRects()];
-        return [...figure.querySelectorAll("li a, li button, figcaption")]
-          .filter((e) => { const r = e.getBoundingClientRect(); return r.right > limit.right + 1 || r.bottom > limit.bottom + 1 || r.left < limit.left || r.top < limit.top || lines.some((h) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top); })
-          .map((e) => e.textContent);
-      });
-      expect(clipped, `${route || "home"} at ${width}px`).toEqual([]);
-    }
+  for (const width of [768, 1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("");
+    const clipped = await page.locator("figure:has(picture)").evaluate((figure) => {
+      let box = figure.parentElement!;
+      while (box !== document.body && getComputedStyle(box).overflow !== "hidden") box = box.parentElement!;
+      const limit = box.getBoundingClientRect();
+      const text = document.createRange();
+      text.selectNodeContents(document.querySelector("h1")!);
+      const lines = [...text.getClientRects()];
+      return [...figure.querySelectorAll("li a, li button, figcaption")]
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.right > limit.right + 1 || r.bottom > limit.bottom + 1 || r.left < limit.left || r.top < limit.top || lines.some((h) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top); })
+        .map((e) => e.textContent);
+    });
+    expect(clipped, `${width}px`).toEqual([]);
+  }
 });
 
 test("the incident index jumps to a record, and records collapse", async ({ page }) => {
@@ -194,7 +191,7 @@ test("selected work states the problem, my part, who owns each result and the st
     await expect(card).toContainText(p.status);
     for (const r of p.preview!.results)
       await expect(card.getByRole("listitem").filter({ hasText: r.label })).toContainText(ownershipLabel[r.owner]);
-    await expect(card.locator("figcaption")).toHaveText(p.slug === "lite3" ? /^Synthetic map for illustration/ : p.slug === "dallegs" ? "Team CAD" : /^Concept render/);
+    await expect(card.locator("figcaption")).toHaveText(p.slug === "lite3" ? /^Synthetic map for illustration/ : p.slug === "dallegs" ? "Team CAD" : p.slug === "inverter" ? "My hand-soldered inverter board" : /^Concept render/);
   }
   await expect(cards.filter({ hasText: "Load-cell validation" }).last()).toContainText("Pending");
   await cards.filter({ hasText: "Lite3" }).click();

@@ -20,7 +20,7 @@ test.each(media.map((m) => [m.src, m] as const))("%s is complete and labelled ho
   if (m.kind === "video") {
     expect(m.poster && exists(m.poster)).toBe(true);
     expect(m.poster).not.toContain("images/concept/");
-    // Cards and headers are links or have overlays, which would block the player controls.
-    expect(m.slots).toEqual(["detail"]);
+    // Cards are links, which would block the player controls.
+    expect(m.slots).not.toContain("preview");
   }
 });

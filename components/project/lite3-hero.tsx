@@ -1,5 +1,6 @@
-import { AnnotatedRobot } from "@/components/home/annotated-robot";
+import { MediaFigure } from "@/components/media/media-figure";
 import { Slash } from "@/components/project/slash";
+import { mediaFor } from "@/content/media";
 import { projectBySlug } from "@/content/projects";
 
 const figures = [
@@ -14,8 +15,8 @@ export function Lite3Hero() {
   const p = projectBySlug("lite3");
   return (
     <header className="border-b border-titanium/60">
-      <div className="shell relative overflow-hidden xl:h-[37rem]">
-        <div className="relative z-10 flex h-full flex-col justify-center pt-9 xl:w-[43%] xl:pt-0">
+      <div className="shell grid gap-x-14 gap-y-8 py-9 lg:grid-cols-[1fr_1.05fr] lg:py-12">
+        <div className="flex flex-col justify-center">
           <p className="ml-1 flex items-center gap-2.5 font-medium"><Slash />{p.title}</p>
           <h1 className="mt-3 text-[clamp(2.75rem,5vw,4.75rem)] font-semibold">{p.headline}</h1>
           <p className="mt-5 max-w-[48ch] text-lg leading-relaxed">{p.summary}</p>
@@ -29,9 +30,7 @@ export function Lite3Hero() {
             ))}
           </dl>
         </div>
-        <div className="mx-auto mt-4 max-w-3xl pb-6 xl:max-w-none xl:absolute xl:top-1/2 xl:right-0 xl:mt-0 xl:w-[min(58%,46rem)] xl:-translate-y-1/2 xl:pb-0">
-          <AnnotatedRobot mode="select" />
-        </div>
+        <div className="self-center"><MediaFigure media={mediaFor("lite3", "hero")!} /></div>
       </div>
       <nav aria-label="On this page" className="border-t border-titanium/60">
         <ul className="shell flex gap-7 overflow-x-auto text-[0.95rem]">

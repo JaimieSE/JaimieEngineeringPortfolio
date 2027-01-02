@@ -35,7 +35,7 @@ To add a project, add an entry to `content/projects.ts`. Unit tests check that e
 | Slot | Where it appears |
 |---|---|
 | `preview` | Project cards |
-| `hero` | Top of the project page and its Workbench station. The Lite3 page has its own header and does not use this slot. |
+| `hero` | Top of the project page and its Workbench station. |
 | `detail` | "Photos and media" section of the project page, which appears once there is something to show |
 
 To add a file:
@@ -56,7 +56,7 @@ To add a file:
 | Type | `kind` | Format and size |
 |---|---|---|
 | Photo | `photo` | WebP or JPEG, landscape, 2000 px wide, under about 400 KB. Remove location data first. |
-| Video | `video` | MP4 (H.264), 1280 x 720 or 1920 x 1080, 10 to 30 seconds, under about 10 MB, no sound. Needs `poster: file("...")`, a still frame, and uses the `detail` slot only. |
+| Video | `video` | MP4 (H.264), 1280 x 720 or 1920 x 1080, 10 to 30 seconds, under about 10 MB, no sound. Needs `poster: file("...")`, a still frame, and cannot use the `preview` slot. |
 | CAD picture | `cad-image` | WebP or PNG, 2000 px wide, plain background |
 | Drawing | `drawing` | PNG or WebP of one sheet, 2500 px wide, white background |
 | Screenshot | `screenshot` | PNG or WebP at original size |
