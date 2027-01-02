@@ -148,9 +148,12 @@ export function WorkCards() {
   return (
     <ul className="mt-5 grid gap-4 md:grid-cols-2 lg:mt-7 lg:grid-cols-12">
       <Lite3 />
-      <Card tone={light} className="gap-4 lg:col-span-5">
-        <Head p={innowave} wide frame="[--h:11rem] xl:[--h:13rem]" />
-        <Mine p={innowave} />
+      <Card tone={light} className="gap-5 lg:col-span-5 lg:gap-7">
+        <div>
+          <Title p={innowave} large />
+          <p className="mt-3 max-w-[40ch] text-lg leading-snug sm:text-xl sm:leading-snug">{innowave.preview.challenge}</p>
+        </div>
+        <Mine p={innowave} large />
         <Results p={innowave} />
         <Skills p={innowave} />
         <Foot p={innowave} />

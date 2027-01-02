@@ -24,7 +24,7 @@ const Picture = ({ slug, className = "" }: { slug: string; className?: string })
 };
 
 const Feature = ({ p }: { p: Project }) => (
-  <li className="group relative grid gap-x-10 gap-y-5 border-t border-titanium/60 py-7 md:grid-cols-[1fr_1.15fr] lg:py-9">
+  <li className={`group relative grid gap-x-10 gap-y-5 border-t border-titanium/60 py-7 lg:py-9 ${mediaFor(p.slug, "preview") ? "md:grid-cols-[1fr_1.15fr]" : ""}`}>
     <Picture slug={p.slug} />
     <div className="flex flex-col justify-center">
       <h2 className="text-3xl font-semibold lg:text-4xl"><Link className={stretched} href={`/projects/${p.slug}`}>{p.title}</Link></h2>

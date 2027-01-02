@@ -139,7 +139,22 @@ function Scene({ model, hidden, highlighted, explode, wireframe, freeTouch, redu
   }, [gl, camera, model]);
 
   // Otherwise a vertical swipe scrolls the page and a sideways one turns the model.
-  useEffect(() => { gl.domElement.style.touchAction = freeTouch ? "none" : "pan-y"; }, [gl, freeTouch]);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.style.touchAction = freeTouch ? "none" : "pan-y";
+    // The start of a page swipe reaches the controls before the browser takes it over, so a finger cannot tilt the model.
+    const limit = (min: number, max: number) => Object.assign(controls.current!, { minPolarAngle: min, maxPolarAngle: max });
+    const lock = (e: PointerEvent) => { if (e.pointerType === "touch" && !freeTouch) { const polar = controls.current!.getPolarAngle(); limit(polar, polar); } };
+    const release = () => limit(0, Math.PI);
+    canvas.addEventListener("pointerdown", lock);
+    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointercancel", release);
+    return () => {
+      canvas.removeEventListener("pointerdown", lock);
+      canvas.removeEventListener("pointerup", release);
+      canvas.removeEventListener("pointercancel", release);
+    };
+  }, [gl, freeTouch]);
 
   function apply(pose: Pose, moveCamera = true) {
     exploded.current = pose.explode;

@@ -94,7 +94,6 @@ export const media: Media[] = [
     alt: "PDFbot showing the four passages of a PDF that best match a question, each with a match score.",
     caption: "Passages matched to a question, run without the answer model", owner: "mine",
   },
-  concept("innowave", ["preview", "hero"]),
   concept("mazda-counter", ["preview", "hero"]),
 ];
 

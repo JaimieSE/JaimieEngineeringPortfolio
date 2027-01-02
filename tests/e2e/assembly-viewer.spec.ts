@@ -211,6 +211,7 @@ test.describe("on a phone", () => {
     await expect.poll(() => scrollY(page)).toBeGreaterThan(start + 100);
     await swipe(0, 180);
     await page.waitForTimeout(600);
+    expect(await orientation(page)).toBe(iso);
 
     const y = await scrollY(page);
     await swipe(120, 0);

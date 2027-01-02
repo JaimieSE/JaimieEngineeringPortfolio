@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { mediaFor } from "@/content/media";
 import { projects } from "../../content/projects";
 import { ownershipLabel } from "../../lib/labels";
 
@@ -191,7 +192,9 @@ test("selected work states the problem, my part, who owns each result and the st
     await expect(card).toContainText(p.status);
     for (const r of p.preview!.results)
       await expect(card.getByRole("listitem").filter({ hasText: r.label })).toContainText(ownershipLabel[r.owner]);
-    await expect(card.locator("figcaption")).toHaveText(p.slug === "lite3" ? /^Synthetic map for illustration/ : p.slug === "dallegs" ? "Team CAD" : p.slug === "inverter" ? "My hand-soldered inverter board" : /^Concept render/);
+    const media = mediaFor(p.slug, "preview");
+    if (p.slug === "lite3") await expect(card.locator("figcaption")).toHaveText(/^Synthetic map for illustration/);
+    else if (media) await expect(card.locator("figcaption")).toHaveText(media.caption);
   }
   await expect(cards.filter({ hasText: "Load-cell validation" }).last()).toContainText("Pending");
   await cards.filter({ hasText: "Lite3" }).click();
