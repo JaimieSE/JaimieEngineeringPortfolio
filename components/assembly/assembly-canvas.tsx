@@ -151,12 +151,17 @@ function Scene({ model, hidden, highlighted, explode, wireframe, freeTouch, redu
     ground.position.y = floor;
     gl.shadowMap.needsUpdate = true;
     if (!moveCamera) return;
-    controls.current!.target.copy(pose.target);
+    const c = controls.current!;
+    // Drops what is left of a drag's glide, which would otherwise end this move in the wrong place.
+    c.enableDamping = false;
+    c.update();
+    c.enableDamping = !reduced;
+    c.target.copy(pose.target);
     camera.position.setFromSphericalCoords(model.reach * 6, clampPolar(pose.polar), pose.azimuth).add(pose.target);
     camera.zoom = pose.zoom;
     camera.updateProjectionMatrix();
     // A click can arrive before the next frame.
-    controls.current!.update();
+    c.update();
     camera.updateMatrixWorld();
   }
 
