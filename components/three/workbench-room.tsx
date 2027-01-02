@@ -21,6 +21,11 @@ const views: { name: string; path: string; act: (room: Room) => void }[] = [
 ];
 
 /** Optional 3D view. Three.js and the models are fetched only after the visitor asks for them. */
+const count = (id: StationId) => {
+  const n = projects.filter((p) => p.station === id).length;
+  return n === 1 ? "1 project" : `${n} projects`;
+};
+
 export function WorkbenchRoom() {
   const [phase, setPhase] = useState<Phase>("closed");
   const [station, setStation] = useState<StationId | null>(null);
@@ -108,7 +113,7 @@ export function WorkbenchRoom() {
             <div className="panel flex flex-col p-5 sm:p-6">
               <div aria-live="polite">
                 <h3 className="font-display text-2xl leading-tight font-medium tracking-tight">{phase === "loading" ? "Loading the room" : shown ? stationLabel[shown.id] : "Whole room"}</h3>
-                <p className="mt-2 text-muted-dark">{shown ? shown.about : "Select a station in the room, or use the buttons above."}</p>
+                <p className="mt-2 text-muted-dark">{shown ? shown.about : "Five benches, sorted by the kind of engineering done there. Pick one to see its projects."}</p>
               </div>
               {shown ? (
                 <>
@@ -117,7 +122,8 @@ export function WorkbenchRoom() {
                       <li key={p.slug}>
                         <Link href={`/projects/${p.slug}`} className="group block py-3">
                           <span className="block leading-snug font-medium decoration-signal decoration-2 underline-offset-4 group-hover:underline">{p.title}</span>
-                          <span className="mt-0.5 block text-sm text-muted-dark">{p.status}</span>
+                          <span className="mt-1 block text-sm leading-snug">{p.preview?.challenge ?? p.summary}</span>
+                          <span className="mt-1 block text-sm text-muted-dark">{p.status}</span>
                         </Link>
                       </li>
                     ))}
@@ -125,7 +131,19 @@ export function WorkbenchRoom() {
                   <button type="button" className="key mt-6 xl:mt-auto" onClick={() => setStation(null)}>Back to the whole room</button>
                 </>
               ) : (
-                <p className="mt-5 text-sm text-muted-dark xl:mt-auto">Drag to turn the room. Pinch, or hold Ctrl while scrolling, to zoom.</p>
+                <>
+                  <ul className="mt-5 divide-y divide-[#323a40] border-y border-[#323a40]">
+                    {stations.map(({ id, about }) => (
+                      <li key={id}>
+                        <button type="button" className="group block w-full cursor-pointer py-3 text-left" onClick={() => setStation(id)}>
+                          <span className="flex justify-between gap-4 leading-snug"><span className="font-medium decoration-signal decoration-2 underline-offset-4 group-hover:underline">{stationLabel[id]}</span><span className="text-sm text-muted-dark">{count(id)}</span></span>
+                          <span className="mt-1 block text-sm leading-snug text-muted-dark">{about}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                <p className="mt-5 text-sm text-muted-dark xl:mt-auto xl:pt-5">Drag to turn the room. Pinch, or hold Ctrl while scrolling, to zoom.</p>
+                </>
               )}
             </div>
           </div>

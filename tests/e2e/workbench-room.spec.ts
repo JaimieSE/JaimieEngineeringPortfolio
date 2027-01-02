@@ -43,6 +43,10 @@ test("stations can be chosen by button, keyboard and in the room, and lead to th
   await page.getByRole("button", { name: "Zoom out" }).click();
   await page.getByRole("button", { name: "Back to the whole room" }).click();
   await expect(heading(page, "Whole room")).toBeVisible();
+  await page.getByRole("button", { name: /^Motion Rig\s*1 project/ }).click();
+  await expect(heading(page, "Motion Rig")).toBeVisible();
+  await expect(page.getByRole("link", { name: /DalLegs wall-cleaning robot.*hangs from ropes/ })).toBeVisible();
+  await page.getByRole("button", { name: "Back to the whole room" }).click();
 
   const canvas = page.getByRole("img", { name: /3D workshop/ });
   const box = (await canvas.boundingBox())!;

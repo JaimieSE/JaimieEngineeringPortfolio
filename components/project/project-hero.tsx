@@ -1,4 +1,5 @@
 import { MediaFigure } from "@/components/media/media-figure";
+import { CrossCheck } from "./cross-check";
 import { mediaFor } from "@/content/media";
 import type { Project } from "@/lib/types";
 import { Slash } from "./slash";
@@ -15,7 +16,7 @@ export function ProjectHero({ project: p }: { project: Project }) {
           <h1 className="page-title mt-3">{p.headline}</h1>
           <p className="mt-5 max-w-[50ch] text-lg leading-relaxed">{p.summary}</p>
         </div>
-        {image && <MediaFigure media={image} eager />}
+        {p.slug === "mazda-counter" ? <CrossCheck /> : image && <MediaFigure media={image} eager />}
       </div>
       <dl className="shell grid border-t border-titanium/60 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
         {facts.map(([term, detail]) => (

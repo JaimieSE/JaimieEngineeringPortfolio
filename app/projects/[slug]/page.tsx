@@ -52,23 +52,30 @@ export default async function ProjectPage({ params }: Props) {
   const ownSkills = skills.filter((s) => s.evidence.some((e) => e.project === p.slug));
   const ownDemos = p.demos?.filter((id) => id !== "architecture") ?? [];
 
+  // The machine or the board is the story on these pages, so it comes before the list of who did what.
+  const demoFirst = p.slug === "dallegs" || p.slug === "inverter";
+  const explore = ownDemos.length > 0 && (
+    <Section title="Explore it">
+      <div className="space-y-8">{ownDemos.map((id) => { const Demo = demos[id]; return <div key={id} id={id} className="scroll-mt-4"><Demo /></div>; })}</div>
+    </Section>
+  );
+  const stages = p.stages && <Section title="Stages of the work"><Timeline stages={p.stages} /></Section>;
+
   return (
     <article>
       {p.slug === "lite3" ? <><Lite3Hero /><div id="architecture" className="shell scroll-mt-4 pt-6"><Architecture /></div></> : <ProjectHero project={p} />}
 
       <div className="shell">
         {p.problem && <Section title="The problem"><p className="font-display max-w-[52ch] text-2xl leading-snug tracking-tight sm:text-[1.75rem]">{p.problem}</p></Section>}
+        {demoFirst && explore}
+        {p.status === "Ongoing" && stages}
         <Section title="Who did what" id="work"><Statements items={p.work} /></Section>
         {gallery.length > 0 && (
           <Section title="Photos and media" id="media">
             <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">{gallery.map((m) => <MediaFigure key={m.src} media={m} />)}</div>
           </Section>
         )}
-        {ownDemos.length > 0 && (
-          <Section title="Explore it">
-            <div className="space-y-8">{ownDemos.map((id) => { const Demo = demos[id]; return <div key={id} id={id} className="scroll-mt-4"><Demo /></div>; })}</div>
-          </Section>
-        )}
+        {!demoFirst && explore}
         {p.decisions && (
           <Section title="Engineering decisions">
             <dl className="grid gap-x-10 gap-y-8 md:grid-cols-2">
@@ -100,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
             {p.lessons && <Points title="What I took from it" items={p.lessons} />}
           </section>
         )}
-        {p.stages && <Section title="Stages of the work"><Timeline stages={p.stages} /></Section>}
+        {p.status !== "Ongoing" && stages}
         {ownSkills.length > 0 && (
           <Section title="Skills used">
             <ul className="flex flex-wrap gap-2">{ownSkills.map((s) => <li key={s.id}><Link className="flex min-h-11 items-center border border-titanium px-4 font-medium transition-colors hover:bg-carbon hover:text-ceramic" href={`/skills#${s.id}`}>{s.name}</Link></li>)}</ul>

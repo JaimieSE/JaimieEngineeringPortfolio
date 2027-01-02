@@ -157,15 +157,15 @@ test("the incident index jumps to a record, and records collapse", async ({ page
   await page.getByRole("navigation", { name: "Incidents" }).getByRole("link", { name: /The computer that ran near/ }).click();
   const record = page.locator("#bb-003");
   await expect(record).toBeInViewport();
-  await expect(record.getByRole("heading", { name: "Finding" })).toBeVisible();
-  await record.getByText("Investigation", { exact: true }).click();
-  await expect(record.getByRole("heading", { name: "Finding" })).toBeHidden();
+  await expect(record.getByRole("heading", { name: "Investigation" })).toBeVisible();
+  await record.getByText("Case record").click();
+  await expect(record.getByRole("heading", { name: "Investigation" })).toBeHidden();
 });
 
-test("the recruiter view prints on two pages", async ({ page }) => {
+test("the recruiter view prints on one page", async ({ page }) => {
   await page.goto("recruiter/");
   const pdf = await page.pdf({ format: "A4", margin: { top: "12mm", bottom: "12mm", left: "13mm", right: "13mm" } });
-  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
 });
 
 test("the DalLegs assembly opens each part from the picture and the buttons", async ({ page }) => {

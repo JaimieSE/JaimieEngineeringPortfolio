@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { IncidentVisual } from "./incident-visual";
 import { Filter } from "@/components/ui/filter";
 import { useQuery } from "@/components/ui/use-query";
 import { archNodes } from "@/content/architecture";
@@ -25,8 +26,8 @@ const Bars = ({ bars }: { bars: NonNullable<Incident["bars"]> }) => (
   </figure>
 );
 
-const Stage = ({ title, text }: { title: string; text: string }) => (
-  <div className="border-t-2 border-titanium pt-3"><h3 className="text-lg font-medium">{title}</h3><p className="mt-1.5 max-w-[60ch] text-[0.95rem] leading-relaxed text-[#cdd2d3]">{text}</p></div>
+const Stage = ({ title, text, open }: { title: string; text: string; open?: boolean }) => (
+  <li className={`border-t-2 pt-3 ${open ? "border-dashed border-signal" : "border-titanium"}`}><h3 className="text-lg font-medium">{title}</h3><p className="mt-1.5 max-w-[60ch] text-[0.95rem] leading-relaxed text-[#cdd2d3]">{text}</p></li>
 );
 
 export function Incidents() {
@@ -63,32 +64,35 @@ export function Incidents() {
                 <p className="text-lg leading-snug">{i.symptom}</p>
               </header>
               <div className="grid border-b border-[#2f363b] xl:grid-cols-[1.2fr_1fr]">
+                <div>
                 <dl className={`grid gap-px bg-[#2f363b] ${i.evidence.length > 1 ? "sm:auto-cols-fr sm:grid-flow-col" : ""}`}>
                   {i.evidence.map((e) => (
-                    <div key={e.label} className="flex flex-col justify-end bg-[#101316] p-5 sm:justify-start sm:py-7 sm:pr-4 sm:pl-7"><dt className="order-2 mt-1 text-sm leading-snug text-muted-dark">{e.label}</dt><dd className={`font-mono tracking-tight text-mint ${e.value.length > 9 ? "text-2xl" : "text-4xl"}`}>{e.value}</dd></div>
+                    <div key={e.label} className="flex flex-col justify-end bg-[#101316] p-5 sm:justify-start sm:py-7 sm:pr-4 sm:pl-7"><dt className="order-2 mt-1 text-sm leading-snug text-muted-dark">{e.label}</dt><dd className={`font-mono tracking-tight text-mint ${e.value.length > 9 ? "text-2xl sm:text-3xl" : "text-5xl"}`}>{e.value}</dd></div>
                   ))}
                 </dl>
-                <div className="p-5 max-xl:border-t max-xl:border-[#2f363b] sm:p-7 xl:border-l xl:border-[#2f363b]">
-                  <p className="font-display text-xl leading-snug"><span className="font-body mb-1 block text-sm text-muted-dark">Lesson</span>{i.lesson}</p>
-                  {i.bars && <Bars bars={i.bars} />}
+                  <div className="border-t border-[#2f363b] p-5 sm:p-7">
+                    <p className="font-display text-xl leading-snug"><span className="font-body mb-1 block text-sm text-muted-dark">Lesson</span>{i.lesson}</p>
+                    {i.bars && <Bars bars={i.bars} />}
+                  </div>
                 </div>
+                <IncidentVisual incident={i} />
               </div>
               <details open className="group/inv">
                 <summary className="font-display flex min-h-14 cursor-pointer list-none items-center justify-between px-5 text-xl outline-offset-[-3px]! hover:bg-[#1b2024] sm:px-7 [&::-webkit-details-marker]:hidden">
-                  Investigation
+                  Case record
                   <svg viewBox="0 0 16 16" aria-hidden className="size-4 fill-none stroke-signal transition-transform group-open/inv:rotate-180" strokeWidth={2}><path d="M2 5l6 6 6-6" /></svg>
                 </summary>
-                <div className="grid gap-x-8 gap-y-6 px-5 pt-2 pb-7 sm:px-7 md:grid-cols-2">
-                  <Stage title="Finding" text={i.finding} />
+                <ol className="grid gap-x-8 gap-y-6 px-5 pt-2 pb-7 sm:px-7 md:grid-cols-2 2xl:grid-cols-4">
+                  <Stage title="Investigation" text={i.finding} />
                   <Stage title="Action" text={i.action} />
                   <Stage title="Outcome" text={i.outcome} />
-                  <Stage title="Still uncertain" text={i.uncertainty} />
-                </div>
+                  <Stage title="Still uncertain" text={i.uncertainty} open />
+                </ol>
               </details>
               <ul className="flex flex-wrap gap-x-7 gap-y-2 border-t border-[#2f363b] px-5 py-4 text-[0.95rem] sm:px-7">
                 <li><Link className="link" href={`/projects/${i.project}`}>View the project</Link></li>
                 {i.demo && <li><Link className="link" href={`/projects/${i.project}#${i.demo}`}>Try the demo: {demoLabel[i.demo]}</Link></li>}
-                {i.nodes && <li><Link className="link" href={`/projects/${i.project}?node=${i.nodes[0]}#architecture`}>Parts involved: {i.nodes.map((n) => archNodes.find((a) => a.id === n)!.name).join(", ")}</Link></li>}
+                {i.nodes && <li>Parts involved: {i.nodes.map((n, k) => <span key={n}>{k > 0 && ", "}<Link className="link" href={`/projects/${i.project}?node=${n}#architecture`}>{archNodes.find((a) => a.id === n)!.name}</Link></span>)}</li>}
               </ul>
             </article>
           ))}

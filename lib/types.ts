@@ -82,6 +82,8 @@ export interface Incident {
   evidence: { value: string; label: string }[];
   /** Documented values drawn to one scale, where `of` is the full length. */
   bars?: { of: number; note: string; items: { label: string; text: string; value: number; alert?: boolean }[] };
+  /** A published file that shows the recorded data. */
+  attachment?: { src: string; alt: string; caption: string };
   finding: string;
   action: string;
   outcome: string;

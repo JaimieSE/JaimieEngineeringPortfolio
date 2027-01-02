@@ -50,12 +50,17 @@ export const media: Media[] = [
     caption: "The web page used to operate the robot", owner: "team",
   },
   {
-    project: "inverter", slots: ["preview", "hero"], kind: "photo", src: file("images/inverter/board.webp"), width: 2000, height: 1258,
+    project: "inverter", slots: ["preview"], kind: "photo", src: file("images/inverter/bridge.webp"), width: 1000, height: 625,
+    alt: "Close view of four transistors on gold heatsinks, next to the large DC bus capacitor.",
+    caption: "The transistor bridge on my inverter board", owner: "mine",
+  },
+  {
+    project: "inverter", slots: ["hero"], kind: "photo", src: file("images/inverter/board.webp"), width: 2000, height: 1258,
     alt: "Hand-soldered inverter board: fuse, filter coil, rectifier and DC bus capacitor along the bottom right, four transistors on gold heatsinks on the left, and gate-driver chips on adapter boards along the top.",
     caption: "My hand-soldered inverter board", owner: "mine",
   },
   {
-    project: "hive", slots: ["preview", "hero"], kind: "photo", src: file("images/hive/prototype.webp"), width: 920, height: 575,
+    project: "hive", slots: ["preview", "detail"], kind: "photo", src: file("images/hive/prototype.webp"), width: 920, height: 575,
     alt: "Prototype on a display table: a grey base carrying folded gold panels, next to a circuit board and the printed opening mechanism.",
     caption: "The prototype, with its electronics beside it", owner: "team",
   },
@@ -65,7 +70,7 @@ export const media: Media[] = [
     caption: "One unit with its panels opening", owner: "team",
   },
   {
-    project: "hive", slots: ["detail"], kind: "cad-image", src: file("images/hive/exploded.webp"), width: 1920, height: 1080,
+    project: "hive", slots: ["hero"], kind: "cad-image", src: file("images/hive/exploded.webp"), width: 1920, height: 1080,
     alt: "Exploded CAD picture: folded panels at the top, then the opening mechanism and its motor, a cover, and the base.",
     caption: "Exploded view: panels, opening mechanism, cover and base", owner: "team",
   },
