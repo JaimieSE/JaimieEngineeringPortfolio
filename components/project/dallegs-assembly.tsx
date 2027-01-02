@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { AssemblyInspector } from "@/components/assembly/assembly-inspector";
 import { Instrument } from "@/components/ui/instrument";
 import { OwnershipTag } from "@/components/ui/ownership";
+import { assemblies } from "@/content/assemblies";
 import type { Ownership } from "@/lib/types";
 import arm from "@/public/images/dallegs/arm.webp";
 import body from "@/public/images/dallegs/body.webp";
@@ -26,6 +28,11 @@ const pins: Record<string, { label: [number, number]; target: [number, number] }
 };
 
 export function DallegsAssembly() {
+  const { dallegs } = assemblies;
+  return dallegs ? <AssemblyInspector assembly={dallegs} fallback={<DallegsPictures />} /> : <DallegsPictures />;
+}
+
+function DallegsPictures() {
   const [id, setId] = useState("whole");
   const part = parts.find((p) => p.id === id)!;
   return (
