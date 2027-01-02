@@ -3,13 +3,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { RecordTile } from "@/components/black-box/record-tile";
 import { WorkTile } from "@/components/home/work-tile";
-import { ConceptNote, hasImage } from "@/components/project/concept-image";
+import { MediaFigure } from "@/components/media/media-figure";
+import { ConceptNote } from "@/components/project/concept-image";
 import { Lite3Hero } from "@/components/project/lite3-hero";
 import { ProjectHero } from "@/components/project/project-hero";
 import { Timeline } from "@/components/project/timeline";
 import { demos } from "@/components/simulations";
 import { Statements } from "@/components/ui/ownership";
 import { incidents } from "@/content/incidents";
+import { media, mediaFor } from "@/content/media";
 import { projectBySlug, projects } from "@/content/projects";
 import { skills } from "@/content/skills";
 
@@ -44,7 +46,8 @@ const Points = ({ title, items }: { title: string; items: string[] }) => (
 export default async function ProjectPage({ params }: Props) {
   const p = projectBySlug((await params).slug);
   const related = (p.related ?? []).map(projectBySlug);
-  const pictured = related.filter((r) => hasImage(r.slug));
+  const pictured = related.filter((r) => mediaFor(r.slug, "preview"));
+  const gallery = media.filter((m) => m.project === p.slug && m.slots.includes("detail"));
   const ownIncidents = incidents.filter((i) => i.project === p.slug);
   const single = ownIncidents.length === 1;
   const ownSkills = skills.filter((s) => s.evidence.some((e) => e.project === p.slug));
@@ -57,6 +60,11 @@ export default async function ProjectPage({ params }: Props) {
       <div className="shell">
         {p.problem && <Section title="The problem"><p className="font-display max-w-[52ch] text-2xl leading-snug tracking-tight sm:text-[1.75rem]">{p.problem}</p></Section>}
         <Section title="Who did what" id="work"><Statements items={p.work} /></Section>
+        {gallery.length > 0 && (
+          <Section title="Photos and media" id="media">
+            <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">{gallery.map((m) => <MediaFigure key={m.src} media={m} />)}</div>
+          </Section>
+        )}
         {ownDemos.length > 0 && (
           <Section title="Explore it">
             <div className="space-y-8">{ownDemos.map((id) => { const Demo = demos[id]; return <div key={id} id={id} className="scroll-mt-4"><Demo /></div>; })}</div>
@@ -102,7 +110,7 @@ export default async function ProjectPage({ params }: Props) {
         <Section title="Related projects">
           {pictured.length > 0 && <><ul className="mb-3 grid gap-4 md:grid-cols-2">{pictured.map((r) => <WorkTile key={r.slug} slug={r.slug} />)}</ul><ConceptNote /></>}
           <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-lg">
-            {related.filter((r) => !hasImage(r.slug)).map((r) => <li key={r.slug}><Link className="link" href={`/projects/${r.slug}`}>{r.title}</Link></li>)}
+            {related.filter((r) => !mediaFor(r.slug, "preview")).map((r) => <li key={r.slug}><Link className="link" href={`/projects/${r.slug}`}>{r.title}</Link></li>)}
             <li><Link className="link" href="/projects">All projects</Link></li>
           </ul>
         </Section>

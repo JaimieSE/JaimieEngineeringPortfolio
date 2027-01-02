@@ -1,10 +1,11 @@
+import { MediaFigure } from "@/components/media/media-figure";
+import { mediaFor } from "@/content/media";
 import type { Project } from "@/lib/types";
-import { ConceptImage, hasImage } from "./concept-image";
 import { Slash } from "./slash";
 
 /** Header for every project except the Lite3, which has its own annotated hero. */
 export function ProjectHero({ project: p }: { project: Project }) {
-  const image = hasImage(p.slug);
+  const image = mediaFor(p.slug, "hero");
   const facts = [["Role", p.role], ["Team", p.team], ["When", p.when], ["Status", p.status]].filter(([, v]) => v);
   return (
     <header className="border-b border-titanium/60">
@@ -14,12 +15,7 @@ export function ProjectHero({ project: p }: { project: Project }) {
           <h1 className="page-title mt-3">{p.headline}</h1>
           <p className="mt-5 max-w-[50ch] text-lg leading-relaxed">{p.summary}</p>
         </div>
-        {image && (
-          <figure>
-            <div className="cut relative aspect-[16/10] overflow-hidden bg-carbon"><ConceptImage slug={p.slug} eager /></div>
-            <figcaption className="mt-2 text-sm text-muted">Concept render, not project hardware, a photo or CAD.</figcaption>
-          </figure>
-        )}
+        {image && <MediaFigure media={image} eager />}
       </div>
       <dl className="shell grid border-t border-titanium/60 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
         {facts.map(([term, detail]) => (

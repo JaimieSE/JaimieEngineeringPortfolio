@@ -28,6 +28,43 @@ Requires Node.js 22. The build downloads fonts from Google Fonts and self-hosts 
 
 To add a project, add an entry to `content/projects.ts`. Unit tests check that every cross-reference resolves.
 
+## Adding project media
+
+`content/media.ts` lists every published picture and video. Pages pick media by project and slot, and the first match wins.
+
+| Slot | Where it appears |
+|---|---|
+| `preview` | Project cards |
+| `hero` | Top of the project page and its Workbench station. The Lite3 page has its own header and does not use this slot. |
+| `detail` | "Photos and media" section of the project page, which appears once there is something to show |
+
+To add a file:
+
+1. Put it in `public/images/<project>/` or `public/videos/<project>/`.
+2. Add an entry to `content/media.ts`:
+
+   ```ts
+   {
+     project: "inverter", slots: ["detail"], kind: "photo", src: file("images/inverter/board.webp"), width: 2000, height: 1250,
+     alt: "What the picture shows, for someone who cannot see it.", caption: "Short caption", owner: "mine",
+   },
+   ```
+
+3. To replace a concept render, put the real entry above it with the same project and slot, then delete the render's entry and file once no slot uses them.
+4. Run `npm test`. It checks that files exist and that every entry is labelled.
+
+| Type | `kind` | Format and size |
+|---|---|---|
+| Photo | `photo` | WebP or JPEG, landscape, 2000 px wide, under about 400 KB. Remove location data first. |
+| Video | `video` | MP4 (H.264), 1280 x 720 or 1920 x 1080, 10 to 30 seconds, under about 10 MB, no sound. Needs `poster: file("...")`, a still frame, and uses the `detail` slot only. |
+| CAD picture | `cad-image` | WebP or PNG, 2000 px wide, plain background |
+| Drawing | `drawing` | PNG or WebP of one sheet, 2500 px wide, white background |
+| Screenshot | `screenshot` | PNG or WebP at original size |
+
+`owner` says whose work is shown: `mine`, `team` or `teammate`. `concept` is only for renders that are not project hardware, and real material must never use it.
+
+3D models go in `public/models/<project>/` as a GLB, with an entry in `content/assemblies.ts` that names each part and its owner. Use one named node per component, metres, Y up, and keep the file under about 5 MB.
+
 ## Mission replay recordings
 
 The Lite3 page can replay one recorded run. No recording is published, so the page says so. A visitor can open a file from their own device; it is read in the browser and never uploaded.
