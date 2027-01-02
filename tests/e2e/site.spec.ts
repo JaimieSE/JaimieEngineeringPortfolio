@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { projects } from "../../content/projects";
+import { ownershipLabel } from "../../lib/labels";
 
 const routes = ["", "projects/", "workbench/", "black-box/", "skills/", "about/", "contact/", "recruiter/", ...projects.map((p) => `projects/${p.slug}/`)];
 
@@ -180,5 +181,42 @@ test("the DalLegs assembly opens each part from the picture and the buttons", as
     await r.getByRole("button", { name }).press("Enter");
     await expect(r.getByRole("heading", { name, exact: true })).toBeVisible();
     await expect.poll(() => r.getByRole("img", { name: /CAD picture/ }).evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1140);
+  }
+});
+
+test("selected work states the problem, my part, who owns each result and the status", async ({ page }) => {
+  await page.goto("");
+  const cards = page.getByRole("region", { name: "Selected work" }).getByRole("listitem");
+  for (const p of projects.filter((p) => p.preview)) {
+    const card = cards.filter({ has: page.getByRole("link", { name: p.title }) });
+    await expect(card).toContainText(p.preview!.challenge);
+    await expect(card).toContainText(p.preview!.mine);
+    await expect(card).toContainText(p.status);
+    for (const r of p.preview!.results)
+      await expect(card.getByRole("listitem").filter({ hasText: r.label })).toContainText(ownershipLabel[r.owner]);
+    await expect(card.locator("figcaption")).toHaveText(p.slug === "lite3" ? /^Synthetic map for illustration/ : p.slug === "dallegs" ? "Team CAD" : /^Concept render/);
+  }
+  await expect(cards.filter({ hasText: "Load-cell validation" }).last()).toContainText("Pending");
+  await cards.filter({ hasText: "Lite3" }).click();
+  await expect(page).toHaveURL(/projects\/lite3/);
+});
+
+test("on a phone, the robot is on the first screen and project work on the second", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("");
+  const bottom = async (name: RegExp) => { const b = (await page.getByRole("img", { name }).boundingBox())!; return b.y + b.height; };
+  expect(await bottom(/four-legged robot/)).toBeLessThan(844);
+  expect(await bottom(/map after filtering/)).toBeLessThan(2 * 844);
+});
+
+test("on a phone, the filter is one row of full-size buttons that keeps the choice in view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [route, label] of [["projects/?focus=field", "Filter by discipline"], ["black-box/?focus=field", /filter/i]] as const) {
+    await page.goto(route);
+    const buttons = page.getByRole("group", { name: label }).getByRole("button");
+    await expect(buttons.filter({ hasText: "Field application" })).toBeInViewport({ ratio: 1 });
+    const boxes = await buttons.evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON()));
+    expect(new Set(boxes.map((b) => b.y)).size).toBe(1);
+    expect(Math.min(...boxes.map((b) => b.height))).toBeGreaterThanOrEqual(44);
   }
 });
