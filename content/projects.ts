@@ -16,6 +16,15 @@ export const projects: Project[] = [
     disciplines: ["robotics", "field"],
     problem:
       "For the SUTD Legged Robot Challenge, a DEEP Robotics Lite3 has to explore a 3 × 5 arena of roughly 1 m cells it has never seen. It must map the space, cross rubble, climb stairs, find survivors, hazards and objects, and report their locations to a scoring server.",
+    preview: {
+      challenge: "Explore an arena the robot has never seen, with nobody driving.",
+      mine: "I designed the navigation and exploration, then traced the faults that stopped the robot.",
+      results: [
+        { value: "95%", label: "fewer false wall cells in the map", owner: "mine" },
+        { value: "55/100", label: "ground score, no teleoperation", owner: "team" },
+      ],
+      skills: ["ros2", "nav2", "slam", "diagnostics"],
+    },
     work: [
       { owner: "mine", text: "Navigation and exploration architecture: 1 m course-grid memory, room scans from doorways, a camera-triggered stair-climb handoff and an independent safety watchdog." },
       { owner: "mine", text: "Odometry jump filter, LiDAR speckle filtering and a vectorised grid update." },
@@ -74,6 +83,12 @@ export const projects: Project[] = [
     disciplines: ["automation", "field", "mechatronics"],
     problem:
       "Keep automated equipment working on site, and find out why it fails. This page describes the work in general terms and leaves out client and equipment details.",
+    preview: {
+      challenge: "Keep automated equipment working on site, and find out why it fails.",
+      mine: "I troubleshot equipment on site, realigned sensors and designed a sheet-metal enclosure.",
+      results: [{ value: "10+", label: "root cause analyses written", owner: "mine" }],
+      skills: ["rca", "diagnostics", "fusion", "cleanroom"],
+    },
     work: [
       { owner: "mine", text: "On-site troubleshooting of automated equipment, including work in cleanrooms." },
       { owner: "mine", text: "Sensor alignment and fault diagnosis." },
@@ -99,6 +114,12 @@ export const projects: Project[] = [
     disciplines: ["automation", "mechatronics"],
     problem:
       "Small parts arrive in 500-piece lots, loose or one per bag. The counter is designed to weigh them, look at them and compare the two answers.",
+    preview: {
+      challenge: "Count small parts in 500-piece lots, and check the count a second way.",
+      mine: "I own the load-cell weighing, the enclosure and its ventilation.",
+      results: [],
+      skills: [],
+    },
     work: [
       { owner: "mine", text: "Load-cell weighing subsystem." },
       { owner: "mine", text: "Enclosure and ventilation design." },
@@ -134,6 +155,12 @@ export const projects: Project[] = [
     disciplines: ["mechatronics", "robotics"],
     problem:
       "Clean a building facade with a robot that hangs from ropes. Two winches position it, and the electronics have to survive water.",
+    preview: {
+      challenge: "Clean a building facade with a robot that hangs from ropes.",
+      mine: "I made the winches move: G-code motion, wiring, power budget and waterproofing.",
+      results: [{ value: "15 s", label: "to cross a 1 × 1 m test wall, operator controlled", owner: "team" }],
+      skills: ["gcode", "wiring", "esp32", "mqtt"],
+    },
     work: [
       { owner: "mine", text: "G-code and FluidNC motion for the winches, plus the Arduino code." },
       { owner: "mine", text: "Power budget and wiring for the winches and the test jig." },
@@ -169,6 +196,12 @@ export const projects: Project[] = [
     disciplines: ["mechatronics"],
     problem:
       "Control an induction motor's speed by changing the frequency and the voltage it receives together, using power electronics built by hand.",
+    preview: {
+      challenge: "Change a motor's speed by varying its frequency and voltage together.",
+      mine: "I soldered the power stage by hand and wrote the PWM control.",
+      results: [{ value: "10–60 Hz", label: "design range, not yet measured", owner: "pending" }],
+      skills: ["power-electronics", "python", "raspberry-pi"],
+    },
     work: [
       { owner: "mine", text: "Hand-soldered the full chain: fuse, filter, rectifier, DC bus, 4-transistor bridge and EL7104 gate drivers." },
       { owner: "mine", text: "PWM generation in Python with pigpio on a Raspberry Pi." },

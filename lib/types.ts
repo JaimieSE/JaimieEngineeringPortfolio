@@ -19,6 +19,35 @@ export interface Stage {
   incident?: string;
 }
 
+export type MediaKind = "photo" | "video" | "cad-image" | "drawing" | "screenshot" | "concept";
+/** Where a picture appears. Each slot of a project can hold different media. */
+export type MediaSlot = "preview" | "hero" | "detail";
+
+/** One published file. `concept` must never be used for real project material, or the reverse. */
+export interface Media {
+  project: string;
+  slots: MediaSlot[];
+  kind: MediaKind;
+  src: string;
+  width: number;
+  height: number;
+  /** Empty for concept renders, which are decorative. */
+  alt: string;
+  caption: string;
+  owner: Ownership;
+  /** Still frame, required for video. */
+  poster?: string;
+}
+
+/** What a project card says: the problem, my part, and what is documented. */
+export interface Preview {
+  challenge: string;
+  mine: string;
+  results: { value: string; label: string; owner: Ownership }[];
+  /** Ids from content/skills.ts. */
+  skills: string[];
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -32,6 +61,7 @@ export interface Project {
   station: StationId;
   disciplines: Discipline[];
   problem?: string;
+  preview?: Preview;
   work: Statement[];
   decisions?: { title: string; why: string }[];
   results?: Statement[];
