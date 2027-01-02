@@ -151,6 +151,21 @@ test("the camera turns, moves, zooms, fits and resets with mouse and keyboard", 
   expect(await orientation(page)).toBe(zoomed);
 });
 
+test("a view button ends on its view even while the model still glides from a drag", async ({ page }) => {
+  await page.goto("lab/assembly/");
+  await button(page, "Open the 3D model").click();
+  await expect(button(page, "Front view")).toBeEnabled({ timeout: 25_000 });
+  const { x, y } = await at(page, 0.4, 0.95);
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 450, { steps: 4 });
+    await page.mouse.up();
+  }
+  await button(page, "Front view").click();
+  await expect.poll(async () => { const now = await orientation(page); await page.waitForTimeout(700); return (await orientation(page)) === now && now; }, { timeout: 15_000 }).toBe("20,0,0,-20,0,0");
+});
+
 test("nothing is drawn while idle, and animation ends", async ({ page }) => {
   await page.addInitScript(() => {
     const counter = window as unknown as { draws: number };

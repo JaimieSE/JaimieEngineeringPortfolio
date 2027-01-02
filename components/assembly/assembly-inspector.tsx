@@ -33,7 +33,8 @@ function Tool({ label, title, children, ...button }: { label: string; title: str
 /** Interactive 3D view of an assembly. Three.js and the model are fetched only after the visitor asks for them. */
 export function AssemblyInspector({ assembly, fallback }: { assembly: Assembly; fallback: ReactNode }) {
   const { parts } = assembly;
-  const test = assembly.kind === "test";
+  // Compiled out of a normal build, where a unit test keeps every model "actual".
+  const test = process.env.NEXT_PUBLIC_LAB === "1" && assembly.kind === "test";
   const [phase, setPhase] = useState<Phase>("closed");
   const [viewer, setViewer] = useState<{ Canvas: typeof AssemblyCanvas; model: Model; reduced: boolean } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
